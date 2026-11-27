@@ -114,7 +114,7 @@
       ],
       "dependsOn": [],
       "serverServices": [],
-      "status": "database-and-storage-prepared",
+      "status": "security-and-persistence-prepared",
       "block": 2
     }
   ],
@@ -155,10 +155,11 @@
       "phase": 1,
       "title": "Seguridad y roles",
       "acceptance": "Aislamiento institucional, roles, permisos de servidor y pruebas de acceso denegado.",
-      "status": "pending",
+      "status": "prepared-awaiting-database-security-tests",
       "dependsOn": [
         2
-      ]
+      ],
+      "blocker": "Requires dedicated FaroCheck project and application of migrations 001–003; SQL permissions and isolation not yet tested live."
     },
     {
       "id": 4,

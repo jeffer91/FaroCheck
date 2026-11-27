@@ -9,6 +9,7 @@
   "scripts": {
     "check:architecture": "node scripts/check-architecture.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "test": "npm run check:architecture"
+    "test": "npm run check:architecture && npm run test:security",
+    "test:security": "node --test tests/security.test.mjs"
   }
 }

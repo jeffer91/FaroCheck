@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {permitsStaff,permitsOwnReport} from '../modules/shared/security.mjs';
+const verified={verified:true,aal:'aal2',roles:['control_admin'],userId:'u1',accountIds:['a1']};
+const report={accountId:'a1',ownerId:'u1',bucket:'fc-review-reports',lifecycle:'available',reviewStatus:'completed',expiresAt:null};
+test('Control cannot manage business',()=>{assert.equal(permitsStaff(verified,'control.configure'),true);assert.equal(permitsStaff(verified,'business.manage'),false)});
+test('Business cannot manage Control',()=>{const c={...verified,roles:['business_admin']};assert.equal(permitsStaff(c,'business.manage'),true);assert.equal(permitsStaff(c,'control.configure'),false)});
+test('MFA, verified identity and valid roles mandatory',()=>{for(const c of [null,{...verified,aal:'aal1'},{...verified,verified:false},{...verified,roles:['admin','__proto__','constructor']}])assert.equal(permitsStaff(c,'control.read'),false)});
+test('owner can read a completed unexpired report',()=>assert.equal(permitsOwnReport(verified,report),true));
+test('cross-tenant and other-owner reports denied',()=>{assert.equal(permitsOwnReport(verified,{...report,accountId:'a2'}),false);assert.equal(permitsOwnReport(verified,{...report,ownerId:'u2'}),false)});
+test('expired, pending, failed and corpus files denied',()=>{for(const a of [{...report,expiresAt:0},{...report,lifecycle:'pending'},{...report,reviewStatus:'failed'},{...report,bucket:'fc-institution-memory'}])assert.equal(permitsOwnReport(verified,a),false)});
+test('missing or unverified context denied',()=>{assert.equal(permitsOwnReport(null,report),false);assert.equal(permitsOwnReport({...verified,verified:false},report),false);assert.equal(permitsOwnReport({...verified,accountIds:[]},report),false)});
