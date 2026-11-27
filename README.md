@@ -24,3 +24,11 @@ Publicar la raíz como HTML estático desde la rama main (Settings > Pages > Dep
 
 ## Modelo de datos
 La migración define cuentas, membresías, licencias, créditos, revisiones, resultados y metadata documental. El saldo se calcula del servidor, considera reservas activas y excluye créditos vencidos. Las cuentas personales se crean al consultar saldo; el mes gratuito usa America/Guayaquil. La reserva y finalización están restringidas al rol de servicio; se serializan por cuenta. No se guardan documentos ni contraseñas en localStorage. El panel refresca saldo al recuperar foco y cada 30 segundos.
+
+## Arquitectura y plan maestro — bloque 01
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Requerimientos maestros](docs/REQUERIMIENTOS.md)
+- [Plan de 25 bloques](docs/PLAN.md)
+- [Manifiesto de módulos y dependencias](architecture/manifest.json)
+
+Con Node.js 20 o posterior: `npm test` valida la estructura y `npm run build:web` prepara únicamente los archivos públicos en `dist/web`. La estructura anterior y el prototipo se conservan. No se han habilitado nuevos servicios ni gastos.

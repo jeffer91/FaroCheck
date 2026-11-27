@@ -1,0 +1,12 @@
+node_modules/
+dist/
+desktop/dist/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.log
+.DS_Store

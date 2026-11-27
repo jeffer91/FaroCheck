@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "product": "FaroCheck",
+  "brand": "Faro",
+  "architecture": "modular-monolith-first",
+  "modules": [
+    {
+      "id": "web",
+      "name": "FaroCheck Web",
+      "visibility": "public-client",
+      "paths": [
+        "index.html",
+        "assets",
+        "modules/web"
+      ],
+      "dependsOn": [
+        "translations",
+        "shared"
+      ],
+      "serverServices": [
+        "core",
+        "business"
+      ],
+      "status": "prototype",
+      "block": 16
+    },
+    {
+      "id": "desktop",
+      "name": "FaroCheck Desktop",
+      "visibility": "distributed-client",
+      "paths": [
+        "desktop",
+        "modules/desktop"
+      ],
+      "dependsOn": [
+        "translations",
+        "shared"
+      ],
+      "serverServices": [
+        "core",
+        "business"
+      ],
+      "status": "prototype",
+      "block": 21
+    },
+    {
+      "id": "core",
+      "name": "FaroCheck Core",
+      "visibility": "server-only",
+      "paths": [
+        "modules/core"
+      ],
+      "dependsOn": [
+        "shared",
+        "translations"
+      ],
+      "serverServices": [],
+      "status": "architecture",
+      "block": 6
+    },
+    {
+      "id": "translations",
+      "name": "FaroCheck Traducciones",
+      "visibility": "server-and-public-catalogs",
+      "paths": [
+        "modules/translations"
+      ],
+      "dependsOn": [
+        "shared"
+      ],
+      "serverServices": [],
+      "status": "architecture",
+      "block": 5
+    },
+    {
+      "id": "control",
+      "name": "FaroCheck Control",
+      "visibility": "admin-only",
+      "paths": [
+        "modules/control"
+      ],
+      "dependsOn": [
+        "shared",
+        "translations"
+      ],
+      "serverServices": [
+        "core"
+      ],
+      "status": "architecture",
+      "block": 22
+    },
+    {
+      "id": "business",
+      "name": "FaroCheck Negocios",
+      "visibility": "admin-and-customer-services",
+      "paths": [
+        "modules/business"
+      ],
+      "dependsOn": [
+        "shared",
+        "translations"
+      ],
+      "serverServices": [],
+      "status": "architecture",
+      "block": 23
+    },
+    {
+      "id": "shared",
+      "name": "Infraestructura compartida",
+      "visibility": "internal",
+      "paths": [
+        "modules/shared",
+        "supabase"
+      ],
+      "dependsOn": [],
+      "serverServices": [],
+      "status": "architecture",
+      "block": 2
+    }
+  ],
+  "publicFiles": [
+    "index.html",
+    ".nojekyll",
+    "assets/app.js",
+    "assets/config.js",
+    "assets/style.css"
+  ],
+  "costPolicy": {
+    "initialTechnologyBudgetUSD": 0,
+    "paidServicesRequireApproval": true,
+    "freeQuotaExhaustion": "stop_or_queue_never_auto_purchase"
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "phase": 1,
+      "title": "Arquitectura y organización modular",
+      "acceptance": "Mapa de módulos, contratos, hoja de ruta, preservación del prototipo y verificación estática.",
+      "status": "architecture-review",
+      "dependsOn": []
+    },
+    {
+      "id": 2,
+      "phase": 1,
+      "title": "Base de datos y almacenamiento",
+      "acceptance": "Proyecto exclusivo autorizado; migraciones, almacenamiento privado, prueba de conectividad y límites de costo.",
+      "status": "pending",
+      "dependsOn": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "phase": 1,
+      "title": "Seguridad y roles",
+      "acceptance": "Aislamiento institucional, roles, permisos de servidor y pruebas de acceso denegado.",
+      "status": "pending",
+      "dependsOn": [
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "phase": 1,
+      "title": "Autenticación",
+      "acceptance": "Correo verificado, recuperación, Google y Facebook con credenciales reales y pruebas.",
+      "status": "pending",
+      "dependsOn": [
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "phase": 1,
+      "title": "FaroCheck Traducciones",
+      "acceptance": "Catálogos reutilizables, ES/EN/PT, preferencia de idioma, traducción privada y adaptadores.",
+      "status": "pending",
+      "dependsOn": [
+        4
+      ]
+    },
+    {
+      "id": 6,
+      "phase": 2,
+      "title": "Core: coordinador",
+      "acceptance": "Cola, estados, adaptadores, prioridades, reintentos e idempotencia.",
+      "status": "pending",
+      "dependsOn": [
+        5
+      ]
+    },
+    {
+      "id": 7,
+      "phase": 2,
+      "title": "Memoria e índices",
+      "acceptance": "Fuentes autorizadas, deduplicación, índices y aislamiento de repositorios institucionales.",
+      "status": "pending",
+      "dependsOn": [
+        6
+      ]
+    },
+    {
+      "id": 8,
+      "phase": 2,
+      "title": "Bibliotecario inteligente",
+      "acceptance": "Recuperación selectiva, clasificación por tema/idioma y evaluación de relevancia.",
+      "status": "pending",
+      "dependsOn": [
+        7
+      ]
+    },
+    {
+      "id": 9,
+      "phase": 2,
+      "title": "APIs y cuotas",
+      "acceptance": "Conectores directos autorizados, cuotas, control de costo, fallos y trazabilidad.",
+      "status": "pending",
+      "dependsOn": [
+        8
+      ]
+    },
+    {
+      "id": 10,
+      "phase": 2,
+      "title": "Aprendizaje autónomo",
+      "acceptance": "Ingesta programada, derechos de uso, presupuesto, prioridad de clientes y evaluación.",
+      "status": "pending",
+      "dependsOn": [
+        9
+      ]
+    },
+    {
+      "id": 11,
+      "phase": 3,
+      "title": "Procesamiento documental",
+      "acceptance": "PDF, DOCX y TXT; validación, extracción, normalización y límites.",
+      "status": "pending",
+      "dependsOn": [
+        10
+      ]
+    },
+    {
+      "id": 12,
+      "phase": 3,
+      "title": "Antiplagio textual",
+      "acceptance": "Coincidencias verificadas, fragmentos, fuentes y porcentaje sin duplicados.",
+      "status": "pending",
+      "dependsOn": [
+        11
+      ]
+    },
+    {
+      "id": 13,
+      "phase": 3,
+      "title": "Paráfrasis y multilingüe",
+      "acceptance": "Comparación semántica y entre idiomas con pruebas y evidencia original.",
+      "status": "pending",
+      "dependsOn": [
+        12
+      ]
+    },
+    {
+      "id": 14,
+      "phase": 3,
+      "title": "Detección IA",
+      "acceptance": "Modelo validado por idioma, métricas de error y estimaciones honestas.",
+      "status": "pending",
+      "dependsOn": [
+        13
+      ]
+    },
+    {
+      "id": 15,
+      "phase": 3,
+      "title": "Revisión e informes",
+      "acceptance": "Ambos resultados completos, PDF/Excel confidenciales, código de verificación, no cobrar fallos.",
+      "status": "pending",
+      "dependsOn": [
+        14
+      ]
+    },
+    {
+      "id": 16,
+      "phase": 4,
+      "title": "FaroCheck Web",
+      "acceptance": "Portada comercial, navegación, responsive, idiomas y paquete público desplegable.",
+      "status": "pending",
+      "dependsOn": [
+        15
+      ]
+    },
+    {
+      "id": 17,
+      "phase": 4,
+      "title": "Panel del cliente",
+      "acceptance": "Historial, informes, saldo visible, estados de revisión y perfil.",
+      "status": "pending",
+      "dependsOn": [
+        16
+      ]
+    },
+    {
+      "id": 18,
+      "phase": 4,
+      "title": "Planes individuales",
+      "acceptance": "Dos revisiones gratuitas mensuales, pago por uso, suscripción y reglas de consumo.",
+      "status": "pending",
+      "dependsOn": [
+        17
+      ]
+    },
+    {
+      "id": 19,
+      "phase": 4,
+      "title": "Licencias institucionales",
+      "acceptance": "Semestral/anual, cuentas múltiples, saldo compartido, recargas, consumo por docente.",
+      "status": "pending",
+      "dependsOn": [
+        18
+      ]
+    },
+    {
+      "id": 20,
+      "phase": 4,
+      "title": "Pagos y facturación",
+      "acceptance": "Pasarelas verificadas, webhooks idempotentes, reembolsos y normativa aplicable.",
+      "status": "pending",
+      "dependsOn": [
+        19
+      ]
+    },
+    {
+      "id": 21,
+      "phase": 5,
+      "title": "FaroCheck Desktop",
+      "acceptance": "Instalador Windows autorizado, autenticación segura, informes, saldo y actualizaciones.",
+      "status": "pending",
+      "dependsOn": [
+        20
+      ]
+    },
+    {
+      "id": 22,
+      "phase": 5,
+      "title": "FaroCheck Control",
+      "acceptance": "Fuentes, cuotas, almacenamiento, modelos, aprendizaje, costos y precisión.",
+      "status": "pending",
+      "dependsOn": [
+        21
+      ]
+    },
+    {
+      "id": 23,
+      "phase": 5,
+      "title": "FaroCheck Negocios",
+      "acceptance": "Usuarios, instituciones, planes, ingresos, pagos, facturación y estadísticas.",
+      "status": "pending",
+      "dependsOn": [
+        22
+      ]
+    },
+    {
+      "id": 24,
+      "phase": 5,
+      "title": "Diagnóstico y recuperación",
+      "acceptance": "Alertas, errores, reintentos, auditoría, copias de seguridad y recuperación.",
+      "status": "pending",
+      "dependsOn": [
+        23
+      ]
+    },
+    {
+      "id": 25,
+      "phase": 5,
+      "title": "Integración y preparación comercial",
+      "acceptance": "Pruebas funcionales, seguridad, calidad, carga, costos y hosting comercial autorizado.",
+      "status": "pending",
+      "dependsOn": [
+        24
+      ]
+    }
+  ]
+}
