@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeText,normalizeTopics,prepareMemoryInput,createMemoryAdapter} from '../modules/core/memory.mjs';
+const base={assetId:'11111111-1111-4111-8111-111111111111',scope:'global',authorizationRef:'license-record-1',title:'Source',text:'cafe\u0301\r\ntext',language:'es',topics:['education','education']};
+test('canonical Unicode and newline normalization',()=>assert.equal(normalizeText(base.text),'café\ntext'));
+test('reject empty, null byte and oversize input',()=>{for(const s of ['', '  ', 'x\0y','x'.repeat(250001)])assert.throws(()=>normalizeText(s))});
+test('topic keys deduplicated and invalid rejected',()=>{assert.deepEqual(normalizeTopics(['b','a','a']),['a','b']);assert.throws(()=>normalizeTopics(['private text']))});
+test('global requires source asset and authorization without actor',()=>{assert.equal(prepareMemoryInput(base).p_scope,'global');for(const v of [{...base,authorizationRef:''},{...base,actorId:base.assetId},{...base,assetId:'bad'}])assert.throws(()=>prepareMemoryInput(v))});
+test('institution requires actor; individual scope denied',()=>{assert.throws(()=>prepareMemoryInput({...base,scope:'institution'}));assert.equal(prepareMemoryInput({...base,scope:'institution',actorId:base.assetId}).p_actor,base.assetId);assert.throws(()=>prepareMemoryInput({...base,scope:'personal'}))});
+test('search has no caller-controlled tenant parameter',async()=>{let args;const a=createMemoryAdapter(async(n,v)=>{args=v;return {data:[]}});await a.search({jobId:'job',leaseToken:'token',reviewId:'review',accountId:'other'},'query');assert.equal(args.p_job,'job');assert.equal(args.p_token,'token');assert.ok(!Object.hasOwn(args,'p_account'))});
+test('search rejects missing lease and excessive bounds',async()=>{const a=createMemoryAdapter(async()=>({data:[]}));await assert.rejects(a.search({jobId:'j',reviewId:'r'},'q'));await assert.rejects(a.search({jobId:'j',leaseToken:'l',reviewId:'r'},'q',{limit:101}))});
+test('adapter errors fail closed',async()=>{const a=createMemoryAdapter(async()=>({error:{message:'private'}}));await assert.rejects(a.ingest(base),/memory RPC failed/)});

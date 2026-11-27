@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "coordinator-and-queue-prepared",
+      "status": "coordinator-and-memory-prepared",
       "block": 6
     },
     {
@@ -202,10 +202,11 @@
       "phase": 2,
       "title": "Memoria e índices",
       "acceptance": "Fuentes autorizadas, deduplicación, índices y aislamiento de repositorios institucionales.",
-      "status": "pending",
+      "status": "memory-and-index-implemented-awaiting-database",
       "dependsOn": [
         6
-      ]
+      ],
+      "blocker": "Dedicated database, migration execution, source-rights verification, real ingestion, extraction and indexed query benchmarks pending."
     },
     {
       "id": 8,
