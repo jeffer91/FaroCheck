@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "coordinator-memory-librarian-researcher-learning-prepared",
+      "status": "document-processing-prepared",
       "block": 6
     },
     {
@@ -246,10 +246,11 @@
       "phase": 3,
       "title": "Procesamiento documental",
       "acceptance": "PDF, DOCX y TXT; validación, extracción, normalización y límites.",
-      "status": "pending",
+      "status": "document-processing-implemented-awaiting-integration",
       "dependsOn": [
         10
-      ]
+      ],
+      "blocker": "Dedicated DB, private storage adapter, sandboxed parser runtime, dependency/security review, real PDF/DOCX tests, OCR and completeness validation pending."
     },
     {
       "id": 12,

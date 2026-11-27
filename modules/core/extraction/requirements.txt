@@ -1,0 +1,2 @@
+pypdf>=6,<7
+defusedxml==0.7.1
