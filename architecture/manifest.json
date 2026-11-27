@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "coordinator-memory-librarian-prepared",
+      "status": "coordinator-memory-librarian-provider-adapters-prepared",
       "block": 6
     },
     {
@@ -224,10 +224,11 @@
       "phase": 2,
       "title": "APIs y cuotas",
       "acceptance": "Conectores directos autorizados, cuotas, control de costo, fallos y trazabilidad.",
-      "status": "pending",
+      "status": "provider-connectors-and-quota-prepared",
       "dependsOn": [
         8
-      ]
+      ],
+      "blocker": "Dedicated database, provider approvals and live API tests pending; full-text acquisition and rights validation not active. All provider switches disabled by default."
     },
     {
       "id": 10,

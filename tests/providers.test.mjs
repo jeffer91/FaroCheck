@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {publicTopic,normalizeRecord,mergeRecords,createResearcher,createQuotaAdapter} from '../modules/core/researcher.mjs';
+import {createHttpProviders} from '../modules/core/provider-http.mjs';
+const cr={DOI:'10.1234/ABC',title:['Example'],published:{'date-parts':[[2025]]},license:[{URL:'https://creativecommons.org/licenses/by/4.0/'}]};
+const oa={id:'https://openalex.org/W123',doi:'https://doi.org/10.1234/abc',title:'Example',publication_year:2025};
+test('only fixed public topics',()=>{assert.ok(publicTopic('education'));assert.throws(()=>publicTopic('private document excerpt'));assert.throws(()=>publicTopic('constructor'))});
+test('metadata never proves rights',()=>{const r=normalizeRecord('crossref',cr);assert.equal(r.doi,'10.1234/abc');assert.equal(r.indexable,false);assert.equal(r.rightsStatus,'unverified')});
+test('cross-provider dedup by DOI',()=>{const r=mergeRecords([normalizeRecord('crossref',cr),normalizeRecord('openalex',oa)]);assert.equal(r.length,1);assert.deepEqual(r[0].discoveredBy,['crossref','openalex'])});
+test('invalid metadata rejected',()=>assert.equal(normalizeRecord('crossref',{DOI:'bad',title:['X']}),null));
+test('blocked quota makes no request',async()=>{let calls=0;const r=createResearcher({adapters:{crossref:{search:async()=>{calls++;return [cr]}}},quota:{reserve:async()=>({allowed:false}),record:async()=>{}}});assert.equal((await r.discover({topic:'education'})).items.length,0);assert.equal(calls,0)});
+test('provider fallback and rate limiting',async()=>{const records=[];const r=createResearcher({adapters:{crossref:{search:async()=>{throw Object.assign(Error('secret'),{status:429,retryAfterSeconds:600})}},openalex:{search:async()=>[oa]}},quota:{reserve:async id=>({allowed:true,token:id}),record:async(...a)=>records.push(a)}});const v=await r.discover({topic:'education'});assert.equal(v.items.length,1);assert.equal(v.indexable,false);assert.deepEqual(records[0],['crossref','rate_limited',0,600])});
+test('default HTTP providers disabled and missing key blocked',()=>{assert.deepEqual(Object.keys(createHttpProviders()),[]);assert.deepEqual(Object.keys(createHttpProviders({enabled:['openalex']})),[])});
+test('HTTP uses fixed host and rejects private query',async()=>{let url;const a=createHttpProviders({enabled:['crossref'],fetchImpl:async u=>{url=u;return new Response(JSON.stringify({message:{items:[cr]}}))}});await assert.rejects(a.crossref.search('secret',1));await a.crossref.search(publicTopic('education'),1);assert.equal(url.hostname,'api.crossref.org')});
+test('quota adapter fails closed on RPC error',async()=>{await assert.rejects(createQuotaAdapter(async()=>({error:{}})).reserve('crossref','learning'))});
