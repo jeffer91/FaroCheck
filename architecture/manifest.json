@@ -114,7 +114,7 @@
       ],
       "dependsOn": [],
       "serverServices": [],
-      "status": "architecture",
+      "status": "database-and-storage-prepared",
       "block": 2
     }
   ],
@@ -136,7 +136,7 @@
       "phase": 1,
       "title": "Arquitectura y organización modular",
       "acceptance": "Mapa de módulos, contratos, hoja de ruta, preservación del prototipo y verificación estática.",
-      "status": "architecture-review",
+      "status": "structurally-verified",
       "dependsOn": []
     },
     {
@@ -144,10 +144,11 @@
       "phase": 1,
       "title": "Base de datos y almacenamiento",
       "acceptance": "Proyecto exclusivo autorizado; migraciones, almacenamiento privado, prueba de conectividad y límites de costo.",
-      "status": "pending",
+      "status": "prepared-awaiting-dedicated-project",
       "dependsOn": [
         1
-      ]
+      ],
+      "blocker": "No dedicated FaroCheck database; organization choice and free capacity pending. No migrations applied."
     },
     {
       "id": 3,
