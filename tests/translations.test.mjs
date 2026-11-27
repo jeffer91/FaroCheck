@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CATALOG} from '../assets/i18n-catalog.js';
+import {normalizeLanguage,chooseLanguage,translate} from '../assets/i18n.js';
+import {createTranslator} from '../modules/translations/engine.mjs';
+import {catalogLookup} from '../modules/translations/catalog.mjs';
+test('all catalog entries have three nonempty languages',()=>{for(const v of Object.values(CATALOG))for(const lang of ['es','en','pt'])assert.ok(v[lang]?.trim())});
+test('language preference and fallback',()=>{assert.equal(normalizeLanguage('PT-br'),'pt');assert.equal(chooseLanguage('en',['es']),'en');assert.equal(chooseLanguage(null,['fr','pt-BR']),'pt');assert.equal(chooseLanguage(null,['fr']),'es')});
+test('labels and unknown keys',()=>{assert.equal(translate('Iniciar sesión','en'),'Sign in');assert.equal(translate('Iniciar sesión','pt'),'Entrar');assert.equal(translate('unlisted','en'),'unlisted')});
+test('public catalog avoids provider',async()=>{const tr=createTranslator({catalogLookup});assert.equal((await tr({text:'Informe confidencial',source:'es',target:'en',scope:'public'})).text,'Confidential report')});
+test('private text never uses public cache or external adapters',async()=>{let calls=0;const tr=createTranslator({catalogLookup:()=>{calls++;return 'bad'},providers:[{id:'external',enabled:true,cost:'free',translate:async()=>{calls++;return 'bad'}}],authorizeQuota:async()=>true});await assert.rejects(tr({text:'private',source:'es',target:'en',scope:'private',allowExternal:true}));assert.equal(calls,0)});
+test('paid and quota-exhausted providers rejected',async()=>{const tr=createTranslator({providers:[{id:'paid',enabled:true,cost:'paid',local:true,translate:async()=> 'bad'},{id:'free',enabled:true,cost:'free',translate:async()=> 'bad'}]});await assert.rejects(tr({text:'source',source:'es',target:'en',scope:'public',allowExternal:true}))});
+test('local provider preserves original',async()=>{const tr=createTranslator({providers:[{id:'local',enabled:true,cost:'free',local:true,translate:async()=> 'result'}]});assert.deepEqual(await tr({text:'original',source:'es',target:'en'}),{text:'result',source:'es',target:'en',provider:'local',original:'original'})});
+test('free external provider requires explicit quota and public scope',async()=>{let count=0;const tr=createTranslator({providers:[{id:'free',enabled:true,cost:'free',translate:async()=> 'translated'}],authorizeQuota:async()=>{count++;return true}});assert.equal((await tr({text:'public',source:'es',target:'en',scope:'public',allowExternal:true})).text,'translated');assert.equal(count,1)});

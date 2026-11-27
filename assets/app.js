@@ -1,19 +1,22 @@
 import {config} from './config.js';
 import {authMode,validateAuthInput,callbackInfo,redirectURL} from './auth-flow.js';
+import {createLocalizer} from './i18n.js';
 const $=id=>document.getElementById(id);
+const locale=createLocalizer(document,window), t=key=>locale.t(key);
+let historyRows=null, historyMessage='';
 let client=null, mode='signin', demo=false, session=null, balances=[], refreshVersion=0, busy=false, recovering=false, recoveryUser=null, ready=false, initializing=true;
-const notice=(id,msg)=>{$(id).textContent=msg};
+const notice=(id,msg)=>{$(id).dataset.message=msg;$(id).textContent=t(msg)};
 const configured=Boolean(config.supabaseUrl&&config.supabaseAnonKey);
 const fields={name:['namefield','name'],email:['emailfield','email'],password:['passwordfield','password'],confirm:['confirmfield','confirm']};
 const callback=callbackInfo(location.href);
 function cleanCallback(){if(callback.code||callback.recovery||callback.error||callback.legacyToken)window.history.replaceState(null,'',redirectURL(location.href));}
 function updateForm(){
- const r=authMode(mode);$('authtitle').textContent=r.title;$('submit').textContent=r.submit;
+ const r=authMode(mode);$('authtitle').textContent=t(r.title);$('submit').textContent=t(r.submit);
  for(const [key,[wrap,input]] of Object.entries(fields)){$(wrap).hidden=!r[key];$(input).disabled=!ready||busy||!r[key];$(input).required=!!r[key];}
  $('password').autocomplete=mode==='signin'?'current-password':'new-password';$('password').minLength=r.confirm?12:0;
  $('passwordhint').hidden=!r.confirm;$('social').hidden=!r.social;
  document.querySelectorAll('[data-provider]').forEach(b=>b.disabled=!ready||busy||!r.social||!config[b.dataset.provider+'Enabled']);
- $('toggle').hidden=!r.toggle;$('toggle').textContent=r.toggle;$('toggle').disabled=busy;
+ $('toggle').hidden=!r.toggle;$('toggle').textContent=t(r.toggle);$('toggle').disabled=busy;
  $('forgot').hidden=mode!=='signin';$('resend').hidden=!['signin','signup'].includes(mode);
  $('forgot').disabled=busy||!ready;$('resend').disabled=busy||!ready;
  $('demo').hidden=!['signin','signup'].includes(mode);$('demo').disabled=busy||initializing&&configured;$('demohint').hidden=$('demo').hidden;
@@ -43,11 +46,11 @@ async function init(){
  }catch(e){ready=false;client=null;notice('authnotice','No se pudo conectar al servicio de acceso. Intenta más tarde.')}
  finally{initializing=false;updateForm()}
 }
-function showPublic(){refreshVersion++;session=null;demo=false;$('profile').hidden=true;$('public').hidden=false;$('dashboard').hidden=true;$('login').hidden=false;balances=[];$('history').replaceChildren();$('account').replaceChildren()}
+function showPublic(){refreshVersion++;session=null;demo=false;$('profile').hidden=true;$('public').hidden=false;$('dashboard').hidden=true;$('login').hidden=false;balances=[];historyRows=null;historyMessage='';$('history').replaceChildren();$('account').replaceChildren()}
 function showDashboard(){if($('auth').open)$('auth').close();$('public').hidden=true;$('dashboard').hidden=false;$('login').hidden=true;window.scrollTo(0,0)}
-function setAccounts(rows){balances=rows;$('account').replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.account_id;o.textContent=r.name;return o}));renderBalance()}
-function renderBalance(){const r=balances.find(x=>x.account_id===$('account').value);for(const [id,key] of [['allocated','allocated'],['used','used'],['remaining','available']])$(id).textContent=r?String(r[key]):'—';$('expiry').textContent=r?.next_expiry?'Próximo vencimiento: '+new Date(r.next_expiry).toLocaleDateString('es-EC',{timeZone:'America/Guayaquil'}):''}
-async function showSession(s){if(demo||recovering||!s?.user?.id)return;session=s;$('profile').hidden=false;$('identity').textContent=s.user.email||'Cuenta FaroCheck';showDashboard();await refresh()}
+function setAccounts(rows){balances=rows;$('account').replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.account_id;o.textContent=demo?t(r.name):r.name;return o}));renderBalance()}
+function renderBalance(){const r=balances.find(x=>x.account_id===$('account').value);for(const [id,key] of [['allocated','allocated'],['used','used'],['remaining','available']])$(id).textContent=r?String(r[key]):'—';$('expiry').textContent=r?.next_expiry?t('Próximo vencimiento:')+' '+new Date(r.next_expiry).toLocaleDateString(locale.language,{timeZone:'America/Guayaquil'}):''}
+async function showSession(s){if(demo||recovering||!s?.user?.id)return;session=s;$('profile').hidden=false;$('identity').textContent=s.user.email||t('Cuenta FaroCheck');showDashboard();await refresh()}
 async function refresh(){
  if(demo)return;
  if(!client||!session)return;
@@ -58,20 +61,21 @@ async function refresh(){
  const old=$('account').value;setAccounts(data||[]);if(balances.some(r=>r.account_id===old)){$('account').value=old;renderBalance()}
  notice('dashnotice','Saldo obtenido del servidor. El análisis real todavía no está habilitado.');
  await history(v);
- }catch(e){if(v===refreshVersion){setAccounts([]);$('history').replaceChildren();notice('dashnotice','No se pudo consultar el saldo central. No se puede iniciar una revisión.')}}
+ }catch(e){if(v===refreshVersion){setAccounts([]);historyRows=null;historyMessage='';$('history').replaceChildren();notice('dashnotice','No se pudo consultar el saldo central. No se puede iniciar una revisión.')}}
 }
 async function history(v=refreshVersion){
  if(demo||!session||!client)return;
- const account=$('account').value;if(!account){$('history').replaceChildren();return}
+ const account=$('account').value;if(!account){historyRows=null;historyMessage='';$('history').replaceChildren();return}
  const {data,error}=await client.from('reviews').select('id,status,created_at').eq('account_id',account).order('created_at',{ascending:false}).limit(30);
  if(v!==refreshVersion||account!==$('account').value)return;
- $('history').replaceChildren();if(error){$('history').textContent='Historial no disponible.';return}
- if(!data.length){$('history').textContent='Todavía no hay revisiones.';return}
- for(const row of data){const p=document.createElement('p');p.textContent=new Date(row.created_at).toLocaleString('es-EC')+' · '+row.status+' · '+row.id;$('history').append(p)}
+ historyRows=error?null:data;historyMessage=error?'Historial no disponible.':!data.length?'Todavía no hay revisiones.':'';renderHistory();
 }
 
+function renderHistory(){ $('history').replaceChildren();if(historyMessage){$('history').textContent=t(historyMessage);return}for(const row of historyRows||[]){const p=document.createElement('p');p.textContent=new Date(row.created_at).toLocaleString(locale.language)+' · '+t(row.status)+' · '+row.id;$('history').append(p)} }
+function changeLanguage(){if(!locale.set($('language').value))return;updateForm();for(const id of ['authnotice','dashnotice'])notice(id,$(id).dataset.message||'');const old=$('account').value;setAccounts(balances);if(balances.some(r=>r.account_id===old)){$('account').value=old;renderBalance()}if(demo)$('identity').textContent=t('Demostración · datos ficticios');else if(session)$('identity').textContent=session.user.email||t('Cuenta FaroCheck');renderHistory()}
+$('language').onchange=changeLanguage;
 $('login').onclick=()=>openAuth('signin');
-document.querySelectorAll('[data-access]').forEach(b=>b.onclick=()=>openAuth(['Crear cuenta','Comenzar gratis'].includes(b.textContent.trim())?'signup':'signin'));
+document.querySelectorAll('[data-access]').forEach(b=>b.onclick=()=>openAuth(b.dataset.access==='signup'?'signup':'signin'));
 $('close').onclick=()=>{if(!busy&&!recovering){$('password').value='';$('confirm').value='';$('auth').close()}};
 $('auth').addEventListener('cancel',e=>{if(busy||recovering)e.preventDefault();else{$('password').value='';$('confirm').value=''}});
 $('toggle').onclick=()=>setMode(mode==='signin'?'signup':'signin');
@@ -102,10 +106,10 @@ $('authform').onsubmit=async e=>{
  finally{$('password').value='';$('confirm').value='';busy=false;updateForm()}
 };
 document.querySelectorAll('[data-provider]').forEach(b=>b.onclick=async()=>{const provider=b.dataset.provider;if(!client||busy||!['google','facebook'].includes(provider)||!config[provider+'Enabled'])return;busy=true;updateForm();try{const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:redirectURL(location.href)}});if(error)throw error}catch{notice('authnotice','No se pudo iniciar el acceso externo.')}finally{busy=false;updateForm()}});
-$('demo').onclick=()=>{if(busy||recovering||(initializing&&configured))return;$('password').value='';$('confirm').value='';$('profile').hidden=true;demo=true;session=null;refreshVersion++;$('identity').textContent='Demostración · datos ficticios';setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');$('history').textContent='No se han realizado análisis reales.';showDashboard()};
+$('demo').onclick=()=>{if(busy||recovering||(initializing&&configured))return;$('password').value='';$('confirm').value='';$('profile').hidden=true;demo=true;session=null;refreshVersion++;$('identity').textContent=t('Demostración · datos ficticios');setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');historyRows=null;historyMessage='No se han realizado análisis reales.';renderHistory();showDashboard()};
 
 $('logout').onclick=async()=>{if(!demo&&client){const {error}=await client.auth.signOut({scope:'local'});if(error){notice('dashnotice','No se pudo cerrar sesión. Intenta nuevamente.');return}}showPublic()};
 $('account').onchange=()=>{renderBalance();history()};$('refresh').onclick=refresh;
 setInterval(()=>{if(session&&!demo&&!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!demo)refresh()});
 
-updateForm();init();
+locale.apply();updateForm();init();

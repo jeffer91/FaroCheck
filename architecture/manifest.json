@@ -69,7 +69,7 @@
         "shared"
       ],
       "serverServices": [],
-      "status": "architecture",
+      "status": "catalog-and-adapter-implemented",
       "block": 5
     },
     {
@@ -124,7 +124,9 @@
     "assets/app.js",
     "assets/config.js",
     "assets/style.css",
-    "assets/auth-flow.js"
+    "assets/auth-flow.js",
+    "assets/i18n.js",
+    "assets/i18n-catalog.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,
@@ -178,10 +180,11 @@
       "phase": 1,
       "title": "FaroCheck Traducciones",
       "acceptance": "Catálogos reutilizables, ES/EN/PT, preferencia de idioma, traducción privada y adaptadores.",
-      "status": "pending",
+      "status": "catalog-and-adapters-implemented-pending-integration",
       "dependsOn": [
         4
-      ]
+      ],
+      "blocker": "Browser, Desktop, report generators, persistence of account preferences and validated document translation provider pending. Local catalog available."
     },
     {
       "id": 6,

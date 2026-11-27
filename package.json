@@ -9,8 +9,9 @@
   "scripts": {
     "check:architecture": "node scripts/check-architecture.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "test": "npm run check:architecture && npm run test:security && npm run test:auth",
+    "test": "npm run check:architecture && npm run test:security && npm run test:auth && npm run test:translations",
     "test:security": "node --test tests/security.test.mjs",
-    "test:auth": "node --test tests/auth-flow.test.mjs"
+    "test:auth": "node --test tests/auth-flow.test.mjs",
+    "test:translations": "node --test tests/translations.test.mjs"
   }
 }

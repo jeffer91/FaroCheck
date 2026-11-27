@@ -1,0 +1,9 @@
+# Bloque 05 — FaroCheck Traducciones
+
+Se implementan 156 etiquetas ES/EN/PT, guardadas como catálogo local versionado. La Web detecta idioma del navegador, permite cambiarlo y recuerda la preferencia en localStorage (solo idioma). La interfaz no llama APIs ni genera gasto por cambio de idioma. Los estados, mensajes de acceso y saldo de demostración se traducen; los nombres reales de cuentas y documentos no se modifican. Preferencia en cuenta sincronizada, pruebas de navegador y revisión lingüística humana pendientes.
+
+Los clientes Desktop y paneles futuros podrán reutilizar el catálogo; PDF, Excel y correo disponen de primeras etiquetas compartidas. La generación y traducción de informes completos se implementará en bloque 15, Desktop en 21, paneles en 22–23. No afirmar que esos módulos están traducidos antes de su implementación.
+
+Motor de traducción: contrato server-only con adaptadores; conserva el original, utiliza el catálogo público cuando hay coincidencia autorizada, admite proveedor local gratuito y proveedor externo gratuito solo para texto público con permiso explícito y autorización previa de cuota. No hay modelo ni proveedor activo; no devuelve traducciones inventadas ni almacena textos privados globalmente. La comparación multilingüe y las pruebas de precisión corresponden al bloque 13. Persistencia de traducciones documentales autorizadas, cuotas transaccionales y modelos locales se conectarán en bloques 07, 09 y 13. Los textos estáticos se traducen mediante claves de texto fuente; al editar una etiqueta, actualizar su entrada y pruebas.
+
+Pruebas preparadas: npm run test:translations. Comprobar navegador en los tres idiomas, formularios, historial, saldo, cambio de idioma, tamaños móviles y preservación de nombres reales. El bloque 02 sigue pendiente de conexión, por lo que no se activa base de datos ni servicios externos.

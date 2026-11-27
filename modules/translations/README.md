@@ -1,2 +1,2 @@
 # FaroCheck Traducciones
-Catálogos revisados y motor de traducción con adaptadores; español, inglés y portugués prioritarios. Los catálogos públicos se podrán distribuir; el procesamiento privado se autoriza en servidor y la evidencia original se conserva. Bloque 05. No hay traducción activa aún.
+Catálogo local ES/EN/PT y adaptadores de servidor sin proveedores activos. Ver [bloque 05](../../docs/BLOQUE-05.md). Los catálogos son reutilizables; no se comparten textos confidenciales con proveedores externos. Los motores documentales y los demás clientes se integrarán en sus bloques.
