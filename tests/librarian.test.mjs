@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {detectLanguage,classifyDocument,planQueries,rankCandidates,createLibrarian} from '../modules/core/librarian.mjs';
+const es='La educación y la enseñanza de los estudiantes en el currículo son parte de la pedagogía y del aprendizaje de los docentes.';
+const en='The education of the students and the teaching of the teacher in the curriculum are part of the learning process.';
+const pt='A educação dos alunos e o ensino dos professores na escola são parte da aprendizagem e do currículo com os estudantes.';
+const ctx={jobId:'j',leaseToken:'l',reviewId:'r',accountId:'a'};
+const row=(id,body,rank=0.1)=>({document_id:id,scope:'global',ordinal:0,start_char:0,end_char:Array.from(body).length,body,rank});
+test('language heuristics and uncertainty',()=>{assert.equal(detectLanguage(es).language,'es');assert.equal(detectLanguage(en).language,'en');assert.equal(detectLanguage(pt).language,'pt');assert.equal(detectLanguage('xyz').language,'und')});
+test('classification does not invent themes',()=>{assert.equal(classifyDocument(es).topics[0].topic,'education');assert.equal(classifyDocument('xyz').topics.length,0);assert.equal(classifyDocument(es,'pt').language,'pt')});
+test('query plan bounded, deduplicated and includes unfiltered queries',()=>{const p=planQueries(es,classifyDocument(es),{maxQueries:4,perQueryLimit:2});assert.ok(p.queries.length<=4);assert.equal(p.queries.length,new Set(p.queries.map(q=>JSON.stringify([q.query,q.language,q.topic]))).size);assert.ok(p.queries.some(q=>q.language===null&&q.topic===null));assert.ok(p.queries.every(q=>q.limit===2))});
+test('long documents sample multiple regions',()=>{const p=planQueries(('educación enseñanza '.repeat(150))+' sensores circuitos robótica '.repeat(150),{language:'es',topics:[]});assert.ok(p.regionCount>1);assert.ok(p.queries.some(q=>q.query.includes('sensores')||q.query.includes('circuitos')||q.query.includes('robótica')))});
+test('rank and dedup consistent chunks',()=>{const a=row('a','educación enseñanza');const b=row('b','otros términos');const ranked=rankCandidates([b,a,a],['educación enseñanza']);assert.equal(ranked.length,2);assert.equal(ranked[0].document_id,'a');assert.equal(ranked[0].retrievalHits,2)});
+test('inconsistent candidates rejected',()=>{assert.throws(()=>rankCandidates([row('a','one'),row('a','two')],['one']))});
+test('review job mandatory',async()=>{const l=createLibrarian({memory:{search:async()=>[]}});await assert.rejects(l.retrieveSources({}, {text:es}),{code:'policy_denied'})});
+test('retrieval uses only trusted memory and no private text in logs',async()=>{const logs=[],calls=[];const l=createLibrarian({memory:{search:async(c,q,opts)=>{calls.push({c,q,opts});return [row('a','educación enseñanza')]}},maxQueries:4,log:e=>logs.push(e)});const result=await l.retrieveSources(ctx,{text:es});assert.equal(result.items.length,1);assert.equal(result.verified,true);assert.equal(result.diagnostics.externalCoverage,false);assert.ok(calls.every(c=>c.c===ctx));assert.ok(!JSON.stringify(logs).includes('educación'))});
+test('empty results are explicitly local-only, not a plagiarism score',async()=>{const l=createLibrarian({memory:{search:async()=>[]}});const result=await l.retrieveSources(ctx,{text:es});assert.equal(result.items.length,0);assert.equal(result.diagnostics.externalCoverage,false);assert.equal(result.diagnostics.semanticCoverage,false)});
+test('database failure is retried by coordinator, not swallowed',async()=>{const l=createLibrarian({memory:{search:async()=>{throw Error('private details')}}});await assert.rejects(l.retrieveSources(ctx,{text:es}),{code:'transient_failure',retryable:true})});

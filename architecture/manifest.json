@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "coordinator-and-memory-prepared",
+      "status": "coordinator-memory-librarian-prepared",
       "block": 6
     },
     {
@@ -213,10 +213,11 @@
       "phase": 2,
       "title": "Bibliotecario inteligente",
       "acceptance": "Recuperación selectiva, clasificación por tema/idioma y evaluación de relevancia.",
-      "status": "pending",
+      "status": "librarian-implemented-awaiting-index-integration",
       "dependsOn": [
         7
-      ]
+      ],
+      "blocker": "Dedicated database and real indexed corpus unavailable; retrieval recall, classification accuracy, source evidence and performance must be validated. External acquisition and semantic search are later blocks."
     },
     {
       "id": 9,
