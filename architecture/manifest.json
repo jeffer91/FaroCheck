@@ -123,7 +123,8 @@
     ".nojekyll",
     "assets/app.js",
     "assets/config.js",
-    "assets/style.css"
+    "assets/style.css",
+    "assets/auth-flow.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,
@@ -166,10 +167,11 @@
       "phase": 1,
       "title": "Autenticación",
       "acceptance": "Correo verificado, recuperación, Google y Facebook con credenciales reales y pruebas.",
-      "status": "pending",
+      "status": "prepared-awaiting-auth-provider-configuration",
       "dependsOn": [
         3
-      ]
+      ],
+      "blocker": "Dedicated project, live email verification, OAuth credentials and end-to-end browser tests still pending."
     },
     {
       "id": 5,

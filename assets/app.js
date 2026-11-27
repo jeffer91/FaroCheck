@@ -1,24 +1,53 @@
 import {config} from './config.js';
+import {authMode,validateAuthInput,callbackInfo,redirectURL} from './auth-flow.js';
 const $=id=>document.getElementById(id);
-let client=null, signup=false, demo=false, session=null, balances=[], refreshVersion=0;
+let client=null, mode='signin', demo=false, session=null, balances=[], refreshVersion=0, busy=false, recovering=false, recoveryUser=null, ready=false, initializing=true;
 const notice=(id,msg)=>{$(id).textContent=msg};
 const configured=Boolean(config.supabaseUrl&&config.supabaseAnonKey);
+const fields={name:['namefield','name'],email:['emailfield','email'],password:['passwordfield','password'],confirm:['confirmfield','confirm']};
+const callback=callbackInfo(location.href);
+function cleanCallback(){if(callback.code||callback.recovery||callback.error||callback.legacyToken)window.history.replaceState(null,'',redirectURL(location.href));}
+function updateForm(){
+ const r=authMode(mode);$('authtitle').textContent=r.title;$('submit').textContent=r.submit;
+ for(const [key,[wrap,input]] of Object.entries(fields)){$(wrap).hidden=!r[key];$(input).disabled=!ready||busy||!r[key];$(input).required=!!r[key];}
+ $('password').autocomplete=mode==='signin'?'current-password':'new-password';$('password').minLength=r.confirm?12:0;
+ $('passwordhint').hidden=!r.confirm;$('social').hidden=!r.social;
+ document.querySelectorAll('[data-provider]').forEach(b=>b.disabled=!ready||busy||!r.social||!config[b.dataset.provider+'Enabled']);
+ $('toggle').hidden=!r.toggle;$('toggle').textContent=r.toggle;$('toggle').disabled=busy;
+ $('forgot').hidden=mode!=='signin';$('resend').hidden=!['signin','signup'].includes(mode);
+ $('forgot').disabled=busy||!ready;$('resend').disabled=busy||!ready;
+ $('demo').hidden=!['signin','signup'].includes(mode);$('demo').disabled=busy||initializing&&configured;$('demohint').hidden=$('demo').hidden;
+ $('close').disabled=busy||recovering;$('submit').disabled=!ready||busy||(mode==='reset'&&!recoveryUser);
+}
+function setMode(next){mode=next;$('password').value='';$('confirm').value='';notice('authnotice','');updateForm()}
+function openAuth(next='signin'){if(recovering)next='reset';setMode(next);if(!ready)notice('authnotice',configured?'El servicio de acceso no está disponible todavía.':'Acceso real pendiente de configuración. Puedes explorar la demostración sin introducir datos.');if(!$('auth').open)$('auth').showModal()}
 async function init(){
- if(!configured)return;
+ if(!configured){initializing=false;updateForm();return}
  try{
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');
-  client=createClient(config.supabaseUrl,config.supabaseAnonKey);
+  client=createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
+  ready=true;
+  client.auth.onAuthStateChange((event,next)=>{if(initializing)return;setTimeout(async()=>{if(demo||recovering)return;if(!next){showPublic();return}if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED')await showSession(next)},0)});
+  if(callback.error||callback.legacyToken){cleanCallback();openAuth();notice('authnotice','El enlace de acceso no es válido o ha caducado. Solicita uno nuevo.');return}
+  if(callback.code){
+   const {data,error}=await client.auth.exchangeCodeForSession(callback.code);cleanCallback();
+   if(error||!data.session){openAuth();notice('authnotice','No se pudo confirmar el enlace. Solicita uno nuevo y ábrelo en el navegador donde lo solicitaste.');return}
+   if(callback.recovery||data.redirectType==='PASSWORD_RECOVERY'||data.redirectType==='recovery'){
+    recovering=true;recoveryUser=data.session.user.id;openAuth('reset');notice('authnotice','Establece tu nueva contraseña.');return;
+   }
+   await showSession(data.session);return;
+  }
+  if(callback.recovery){cleanCallback();openAuth('forgot');notice('authnotice','Solicita un nuevo enlace de recuperación.');return}
   const {data,error}=await client.auth.getSession();if(error)throw error;
   if(data.session)await showSession(data.session);
-  client.auth.onAuthStateChange((event,next)=>{setTimeout(()=>{if(next&&!demo)showSession(next);else if(!next&&!demo)showPublic()},0)});
- }catch(e){notice('authnotice','No se pudo conectar al servicio de acceso. Intenta más tarde.')}
+ }catch(e){ready=false;client=null;notice('authnotice','No se pudo conectar al servicio de acceso. Intenta más tarde.')}
+ finally{initializing=false;updateForm()}
 }
-function openAuth(){notice('authnotice',client?'':'Acceso real pendiente de configuración. Puedes explorar la demostración sin introducir datos.');$('submit').disabled=!client;$('email').disabled=!client;$('password').disabled=!client;$('name').disabled=!client;document.querySelectorAll('[data-provider]').forEach(b=>b.disabled=!client||!config[b.dataset.provider+'Enabled']);$('auth').showModal()}
-function showPublic(){refreshVersion++;session=null;demo=false;$('public').hidden=false;$('dashboard').hidden=true;$('login').hidden=false;balances=[];$('history').replaceChildren();$('account').replaceChildren()}
+function showPublic(){refreshVersion++;session=null;demo=false;$('profile').hidden=true;$('public').hidden=false;$('dashboard').hidden=true;$('login').hidden=false;balances=[];$('history').replaceChildren();$('account').replaceChildren()}
 function showDashboard(){if($('auth').open)$('auth').close();$('public').hidden=true;$('dashboard').hidden=false;$('login').hidden=true;window.scrollTo(0,0)}
 function setAccounts(rows){balances=rows;$('account').replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.account_id;o.textContent=r.name;return o}));renderBalance()}
 function renderBalance(){const r=balances.find(x=>x.account_id===$('account').value);for(const [id,key] of [['allocated','allocated'],['used','used'],['remaining','available']])$(id).textContent=r?String(r[key]):'—';$('expiry').textContent=r?.next_expiry?'Próximo vencimiento: '+new Date(r.next_expiry).toLocaleDateString('es-EC',{timeZone:'America/Guayaquil'}):''}
-async function showSession(s){if(demo)return;session=s;$('identity').textContent=s.user.email||'Cuenta FaroCheck';showDashboard();await refresh()}
+async function showSession(s){if(demo||recovering||!s?.user?.id)return;session=s;$('profile').hidden=false;$('identity').textContent=s.user.email||'Cuenta FaroCheck';showDashboard();await refresh()}
 async function refresh(){
  if(demo)return;
  if(!client||!session)return;
@@ -40,17 +69,43 @@ async function history(v=refreshVersion){
  if(!data.length){$('history').textContent='Todavía no hay revisiones.';return}
  for(const row of data){const p=document.createElement('p');p.textContent=new Date(row.created_at).toLocaleString('es-EC')+' · '+row.status+' · '+row.id;$('history').append(p)}
 }
-$('login').onclick=openAuth;document.querySelectorAll('[data-access]').forEach(b=>b.onclick=openAuth);
-$('close').onclick=()=>$('auth').close();
-$('toggle').onclick=()=>{signup=!signup;$('authtitle').textContent=signup?'Crear cuenta':'Iniciar sesión';$('submit').textContent=signup?'Registrarme':'Ingresar';$('toggle').textContent=signup?'Ya tengo cuenta':'Crear cuenta';$('namefield').hidden=!signup;$('name').required=signup;$('password').autocomplete=signup?'new-password':'current-password'};
-$('authform').onsubmit=async e=>{e.preventDefault();if(!client)return;$('submit').disabled=true;notice('authnotice','Procesando...');try{
- const email=$('email').value.trim(),password=$('password').value;
- const result=signup?await client.auth.signUp({email,password,options:{data:{display_name:$('name').value.trim()},emailRedirectTo:new URL('./',location.href).href.split('?')[0].split('#')[0]}}):await client.auth.signInWithPassword({email,password});
- if(result.error)throw result.error;$('password').value='';if(result.data.session)await showSession(result.data.session);else notice('authnotice','Consulta tu correo para confirmar la cuenta.');
- }catch(e){notice('authnotice','No se pudo completar el acceso. Verifica tus datos o intenta más tarde.')}finally{$('submit').disabled=!client}};
-document.querySelectorAll('[data-provider]').forEach(b=>b.onclick=async()=>{if(!client||!config[b.dataset.provider+'Enabled'])return;const {error}=await client.auth.signInWithOAuth({provider:b.dataset.provider,options:{redirectTo:new URL('./',location.href).href.split('?')[0].split('#')[0]}});if(error)notice('authnotice','No se pudo iniciar el acceso externo.')});
-$('demo').onclick=()=>{demo=true;session=null;refreshVersion++;$('identity').textContent='Demostración · datos ficticios';setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');$('history').textContent='No se han realizado análisis reales.';showDashboard()};
-$('logout').onclick=async()=>{if(!demo&&client){const {error}=await client.auth.signOut();if(error){notice('dashnotice','No se pudo cerrar sesión. Intenta nuevamente.');return}}showPublic()};
+
+$('login').onclick=()=>openAuth('signin');
+document.querySelectorAll('[data-access]').forEach(b=>b.onclick=()=>openAuth(['Crear cuenta','Comenzar gratis'].includes(b.textContent.trim())?'signup':'signin'));
+$('close').onclick=()=>{if(!busy&&!recovering){$('password').value='';$('confirm').value='';$('auth').close()}};
+$('auth').addEventListener('cancel',e=>{if(busy||recovering)e.preventDefault();else{$('password').value='';$('confirm').value=''}});
+$('toggle').onclick=()=>setMode(mode==='signin'?'signup':'signin');
+$('forgot').onclick=()=>setMode('forgot');
+$('profile').onclick=()=>{if(!session||demo)return;openAuth('profile');$('name').value=session.user.user_metadata?.display_name||''};
+$('resend').onclick=async()=>{if(!client||busy||!['signin','signup'].includes(mode))return;const email=$('email').value.trim();if(!email||!$('email').checkValidity()){notice('authnotice','Escribe tu correo electrónico.');return}busy=true;updateForm();try{await client.auth.resend({type:'signup',email,options:{emailRedirectTo:redirectURL(location.href)}})}catch{}finally{notice('authnotice','Si corresponde, recibirás un nuevo correo de confirmación. Revisa también el correo no deseado.');busy=false;updateForm()}};
+$('authform').onsubmit=async e=>{
+ e.preventDefault();if(!client||busy)return;
+ const active=mode, values={name:$('name').value.trim(),email:$('email').value.trim(),password:$('password').value,confirm:$('confirm').value};
+ const invalid=validateAuthInput(active,values);if(invalid){notice('authnotice',invalid);return}
+ busy=true;updateForm();notice('authnotice','Procesando...');
+ try{
+  if(active==='forgot'){await client.auth.resetPasswordForEmail(values.email,{redirectTo:redirectURL(location.href,true)});notice('authnotice','Si existe una cuenta, recibirás instrucciones por correo.');return}
+  if(active==='reset'){
+   const {data:current,error:check}=await client.auth.getUser();if(check||!recovering||current.user?.id!==recoveryUser)throw Error('invalid recovery');
+   const {error}=await client.auth.updateUser({password:values.password});if(error)throw error;
+   const {error:out}=await client.auth.signOut({scope:'global'});
+   recovering=false;recoveryUser=null;showPublic();setMode('signin');notice('authnotice',out?'Contraseña actualizada. No se pudo confirmar el cierre de todas las sesiones.':'Contraseña actualizada. Inicia sesión nuevamente.');return;
+  }
+  if(active==='profile'){
+   if(!session||demo)throw Error('not authenticated');const {data,error}=await client.auth.updateUser({data:{display_name:values.name}});if(error)throw error;
+   if(data.user)session={...session,user:data.user};$('auth').close();return;
+  }
+  const result=active==='signup'?await client.auth.signUp({email:values.email,password:values.password,options:{data:{display_name:values.name},emailRedirectTo:redirectURL(location.href)}}):await client.auth.signInWithPassword({email:values.email,password:values.password});
+  if(result.error)throw result.error;
+  if(result.data.session)await showSession(result.data.session);else notice('authnotice','Consulta tu correo para confirmar la cuenta.');
+ }catch(e){notice('authnotice',active==='forgot'?'Si existe una cuenta, recibirás instrucciones por correo.':'No se pudo completar la operación. Verifica tus datos o intenta más tarde.')}
+ finally{$('password').value='';$('confirm').value='';busy=false;updateForm()}
+};
+document.querySelectorAll('[data-provider]').forEach(b=>b.onclick=async()=>{const provider=b.dataset.provider;if(!client||busy||!['google','facebook'].includes(provider)||!config[provider+'Enabled'])return;busy=true;updateForm();try{const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:redirectURL(location.href)}});if(error)throw error}catch{notice('authnotice','No se pudo iniciar el acceso externo.')}finally{busy=false;updateForm()}});
+$('demo').onclick=()=>{if(busy||recovering||(initializing&&configured))return;$('password').value='';$('confirm').value='';$('profile').hidden=true;demo=true;session=null;refreshVersion++;$('identity').textContent='Demostración · datos ficticios';setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');$('history').textContent='No se han realizado análisis reales.';showDashboard()};
+
+$('logout').onclick=async()=>{if(!demo&&client){const {error}=await client.auth.signOut({scope:'local'});if(error){notice('dashnotice','No se pudo cerrar sesión. Intenta nuevamente.');return}}showPublic()};
 $('account').onchange=()=>{renderBalance();history()};$('refresh').onclick=refresh;
 setInterval(()=>{if(session&&!demo&&!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!demo)refresh()});
-init();
+
+updateForm();init();
