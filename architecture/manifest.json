@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "coordinator-memory-librarian-provider-adapters-prepared",
+      "status": "coordinator-memory-librarian-researcher-learning-prepared",
       "block": 6
     },
     {
@@ -235,10 +235,11 @@
       "phase": 2,
       "title": "Aprendizaje autónomo",
       "acceptance": "Ingesta programada, derechos de uso, presupuesto, prioridad de clientes y evaluación.",
-      "status": "pending",
+      "status": "learning-scheduler-and-authorized-ingestion-prepared",
       "dependsOn": [
         9
-      ]
+      ],
+      "blocker": "Requires dedicated database, migrations, zero-cost hosting and scheduled worker, live provider approvals, authorized source acquisition/extraction, capacity monitoring and end-to-end tests. Learning disabled by default."
     },
     {
       "id": 11,
