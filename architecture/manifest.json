@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "architecture",
+      "status": "coordinator-and-queue-prepared",
       "block": 6
     },
     {
@@ -191,10 +191,11 @@
       "phase": 2,
       "title": "Core: coordinador",
       "acceptance": "Cola, estados, adaptadores, prioridades, reintentos e idempotencia.",
-      "status": "pending",
+      "status": "coordinator-implemented-awaiting-durable-integration",
       "dependsOn": [
         5
-      ]
+      ],
+      "blocker": "Dedicated database, SQL queue execution, scheduler/worker deployment and real analysis/report adapters pending. No autonomous ingestion or analysis in production."
     },
     {
       "id": 7,
