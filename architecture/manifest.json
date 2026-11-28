@@ -153,7 +153,7 @@
       "dependsOn": [
         1
       ],
-      "blocker": "No dedicated FaroCheck database; organization choice and free capacity pending. No migrations applied."
+      "blocker": "Firebase migration selected; project, Firestore rules deployment, trusted backend and private file storage pending. Legacy Supabase migrations retained for reference."
     },
     {
       "id": 3,
@@ -406,7 +406,7 @@
       "dependsOn": [
         24
       ],
-      "blocker": "Commercial release remains blocked: dedicated Supabase project absent; all migrations, browser/Windows, live storage and upload, worker scheduling, model/corpus quality, payments/SRI, private hosting, backup and performance/security tests pending."
+      "blocker": "Firebase migration in progress; all production gates remain blocked."
     }
   ]
 }

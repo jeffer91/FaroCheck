@@ -106,7 +106,11 @@
       "quotedMonthlyUsd": 0,
       "existingProjectsModified": false,
       "publicPreview": "workflow_configured_not_verified",
-      "productionEnabled": false
+      "productionEnabled": false,
+      "targetProvider": "firebase",
+      "firebaseProject": "not_connected",
+      "billingPolicy": "Spark only; no Blaze authorization",
+      "migrationStatus": "foundation_prepared"
     }
   }
 }

@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+  function member(accountId) {
+   return verified() && exists(/databases/$(database)/documents/accounts/$(accountId)/members/$(request.auth.uid));
+  }
+  match /accounts/{accountId} {
+   allow get: if member(accountId);
+   allow list, write: if false;
+   match /members/{uid} { allow get: if member(accountId) && request.auth.uid == uid; allow list, write: if false; }
+   match /balances/{id} { allow get: if member(accountId) && id == 'current'; allow list, write: if false; }
+   match /reviews/{id} { allow get, list: if member(accountId) && resource.data.userId == request.auth.uid; allow write: if false; }
+   match /{other=**} { allow read, write: if false; }
+  }
+  match /users/{uid}/accounts/{accountId} {
+   allow get, list: if verified() && request.auth.uid == uid;
+   allow write: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
