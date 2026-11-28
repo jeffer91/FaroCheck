@@ -101,7 +101,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "individual-institutional-payment-foundations-prepared",
+      "status": "private-business-dashboard-prepared",
       "block": 23
     },
     {
@@ -380,10 +380,11 @@
       "phase": 5,
       "title": "FaroCheck Negocios",
       "acceptance": "Usuarios, instituciones, planes, ingresos, pagos, facturación y estadísticas.",
-      "status": "pending",
+      "status": "private_business_dashboard_and_offer_drafts_prepared",
       "dependsOn": [
         22
-      ]
+      ],
+      "blocker": "Dedicated DB, private host/MFA, verified payment integration, costs/reconciliation, fiscal invoices, real export and browser tests pending."
     },
     {
       "id": 24,
