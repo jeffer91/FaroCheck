@@ -101,7 +101,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "individual-and-institutional-plan-foundations-prepared",
+      "status": "individual-institutional-payment-foundations-prepared",
       "block": 23
     },
     {
@@ -347,10 +347,11 @@
       "phase": 4,
       "title": "Pagos y facturación",
       "acceptance": "Pasarelas verificadas, webhooks idempotentes, reembolsos y normativa aplicable.",
-      "status": "pending",
+      "status": "payment-order-settlement-refund-and-billing-foundation-prepared",
       "dependsOn": [
         19
-      ]
+      ],
+      "blocker": "Dedicated database, selected contracted gateway, actual hosted checkout and signature/readback adapters, recurring order scheduling, refund policy, Ecuador tax compliance/invoicing integration and real tests pending. Payments disabled."
     },
     {
       "id": 21,

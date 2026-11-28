@@ -1,2 +1,2 @@
 # FaroCheck Negocios
-Planes individuales (18), licencias y equipos institucionales (19) preparados. Pagos (20) y administración central (23) pendientes. Sin ofertas o licencias pagadas activas. Ver [bloque 19](../../docs/BLOQUE-19.md).
+Planes individuales (18), licencias (19), pagos y facturación (20) preparados en código. No proveedor ni factura fiscal activos. Ver [bloque 20](../../docs/BLOQUE-20.md).

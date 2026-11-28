@@ -9,7 +9,7 @@
   "scripts": {
     "check:architecture": "node scripts/check-architecture.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "test": "npm run check:architecture && npm run test:security && npm run test:auth && npm run test:translations && npm run test:core && npm run test:memory && npm run test:librarian && npm run test:providers && npm run test:learning && npm run test:documents && npm run test:similarity && npm run test:semantic && npm run test:ai && npm run test:reports && npm run test:web && npm run test:dashboard && npm run test:plans && npm run test:institution",
+    "test": "npm run check:architecture && npm run test:security && npm run test:auth && npm run test:translations && npm run test:core && npm run test:memory && npm run test:librarian && npm run test:providers && npm run test:learning && npm run test:documents && npm run test:similarity && npm run test:semantic && npm run test:ai && npm run test:reports && npm run test:web && npm run test:dashboard && npm run test:plans && npm run test:institution && npm run test:payments",
     "test:security": "node --test tests/security.test.mjs",
     "test:auth": "node --test tests/auth-flow.test.mjs",
     "test:translations": "node --test tests/translations.test.mjs",
@@ -27,6 +27,7 @@
     "test:web": "node --test tests/web.test.mjs",
     "test:dashboard": "node --test tests/dashboard.test.mjs",
     "test:plans": "node --test tests/plans.test.mjs",
-    "test:institution": "node --test tests/institution.test.mjs"
+    "test:institution": "node --test tests/institution.test.mjs",
+    "test:payments": "node --test tests/payments.test.mjs"
   }
 }
