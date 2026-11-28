@@ -1,2 +1,2 @@
 # FaroCheck Negocios
-Servicios de planes, cuentas, licencias, créditos y pagos; panel empresarial restringido. Webhooks verificados y saldo transaccional, sin datos de tarjetas. Bloques 18–20 y 23. Sin pagos activos todavía.
+Planes individuales y créditos (18) preparados. Licencias (19), pagos (20) y administración (23) pendientes. Sin cobros ni ofertas pagadas activas. Ver [bloque 18](../../docs/BLOQUE-18.md).

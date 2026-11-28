@@ -101,7 +101,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "architecture",
+      "status": "individual-plan-foundation-prepared",
       "block": 23
     },
     {
@@ -324,10 +324,11 @@
       "phase": 4,
       "title": "Planes individuales",
       "acceptance": "Dos revisiones gratuitas mensuales, pago por uso, suscripción y reglas de consumo.",
-      "status": "pending",
+      "status": "individual-plan-catalog-and-credit-lifecycle-prepared",
       "dependsOn": [
         17
-      ]
+      ],
+      "blocker": "Dedicated database and migration tests pending; paid catalog empty until approved prices, package validity, subscription terms, and verified payment integration. No checkout or paid grants enabled."
     },
     {
       "id": 19,
