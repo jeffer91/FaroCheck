@@ -40,7 +40,7 @@
         "core",
         "business"
       ],
-      "status": "prototype",
+      "status": "local-institutional-client-prepared",
       "block": 21
     },
     {
@@ -358,10 +358,11 @@
       "phase": 5,
       "title": "FaroCheck Desktop",
       "acceptance": "Instalador Windows autorizado, autenticación segura, informes, saldo y actualizaciones.",
-      "status": "pending",
+      "status": "windows-client-and-installer-configuration-prepared",
       "dependsOn": [
         20
-      ]
+      ],
+      "blocker": "Dedicated API and license tests, secure upload endpoint, social OAuth/MFA, Windows build/test, code signing and signed update delivery pending. No installer built or distributed."
     },
     {
       "id": 22,

@@ -1,2 +1,2 @@
 # FaroCheck Desktop
-Código existente: desktop/. Cliente Windows distribuido a instituciones autorizadas. Comparte servicios y saldo con Web; nunca confía en datos locales para licencias o cobros. Implementación y pruebas de instalador: bloque 21.
+Cliente local Windows institucional y configuración NSIS preparados (21). Backend, firma, instalador y pruebas de Windows pendientes. Ver [bloque 21](../../docs/BLOQUE-21.md).
