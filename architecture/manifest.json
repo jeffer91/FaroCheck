@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "text-and-semantic-engines-prepared",
+      "status": "text-semantic-ai-engines-prepared",
       "block": 6
     },
     {
@@ -279,10 +279,11 @@
       "phase": 3,
       "title": "Detección IA",
       "acceptance": "Modelo validado por idioma, métricas de error y estimaciones honestas.",
-      "status": "pending",
+      "status": "ai-estimation-and-training-pipeline-prepared",
       "dependsOn": [
         13
-      ]
+      ],
+      "blocker": "No authentic labeled corpus, trained artifact, independent evaluation or approved model yet. Production inference and commercial report integration blocked."
     },
     {
       "id": 15,

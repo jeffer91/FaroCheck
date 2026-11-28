@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {aiFeatures,aiWindows,scoreFeatures,evaluateScores,passesQuality,validateAiArtifact,createAiEstimator,FEATURE_NAMES,FEATURE_VERSION} from '../modules/core/ai-estimator.mjs';
+import {wordsWithOffsets} from '../modules/core/similarity.mjs';
+const sentence='La educación de los estudiantes y el trabajo de los docentes son esenciales para la comunidad. ';
+const text=sentence.repeat(20).trim(),doc={text,wordCount:wordsWithOffsets(text).length},ctx={jobId:'j',leaseToken:'l',reviewId:'r',accountId:'a'};
+const n=FEATURE_NAMES.length,metrics={tp:80,tn:100,fp:0,fn:20},model={mean:Array(n).fill(0),scale:Array(n).fill(1),weights:Array(n).fill(0),bias:2,threshold:0.8,calibration:metrics,test:metrics};
+const artifact={featureVersion:FEATURE_VERSION,models:{es:model,en:model,pt:model}},approved={approved:true,revision:'a'.repeat(64),artifact};
+test('balanced nonoverlapping windows cover all words',()=>{const w=aiWindows(doc);assert.equal(w.reduce((a,x)=>a+x.wordCount,0),doc.wordCount);assert.ok(w.every(x=>x.wordCount>=100&&x.wordCount<=200));assert.equal(w[0].endWord,w[1].startWord)});
+test('short text is rejected',()=>assert.throws(()=>aiWindows({text:'one word',wordCount:2}),{code:'invalid_input'}));
+test('finite feature vector',()=>{const f=aiFeatures(aiWindows(doc)[0].text,'es');assert.equal(f.length,n);assert.ok(f.every(Number.isFinite));assert.ok(scoreFeatures(f,model)>0.8)});
+test('quality gate rejects false positives and small samples',()=>{assert.equal(passesQuality(metrics),true);assert.equal(passesQuality({tp:80,tn:80,fp:20,fn:20}),false);assert.equal(passesQuality({tp:1,tn:1,fp:0,fn:0}),false);assert.throws(()=>validateAiArtifact({...artifact,models:{es:model}}))});
+test('evaluation counts correctly',()=>{const x=evaluateScores([{label:1,score:0.9},{label:1,score:0.2},{label:0,score:0.9},{label:0,score:0.1}],0.8);assert.equal(x.tp,1);assert.equal(x.fp,1);assert.equal(x.falsePositiveRate,0.5)});
+test('missing model fails closed',async()=>{await assert.rejects(createAiEstimator({loadApprovedArtifact:async()=>null,detectLanguage:()=>({language:'es'})}).aiEstimate(ctx,doc),{code:'dependency_unavailable'})});
+test('synthetic artifact produces flagged coverage, not authorship proof',async()=>{const r=await createAiEstimator({loadApprovedArtifact:async()=>approved,detectLanguage:()=>({language:'es'})}).aiEstimate(ctx,doc);assert.equal(r.percent,100);assert.equal(r.flaggedWords,doc.wordCount);assert.equal(r.commercialReady,false)});
+test('unknown language rejected',async()=>{await assert.rejects(createAiEstimator({loadApprovedArtifact:async()=>approved,detectLanguage:()=>({language:'und'})}).aiEstimate(ctx,doc),{code:'invalid_input'})});
+test('missing authorization rejected',async()=>{await assert.rejects(createAiEstimator({loadApprovedArtifact:async()=>approved,detectLanguage:()=>({language:'es'})}).aiEstimate({},doc),{code:'policy_denied'})});
