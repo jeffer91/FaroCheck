@@ -1,6 +1,15 @@
 name: FaroCheck static preview
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'architecture/manifest.json'
+      - 'scripts/build-web.mjs'
+      - 'tests/web.test.mjs'
+      - '.github/workflows/pages-preview.yml'
 permissions:
   contents: read
   pages: write
@@ -10,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preview:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:

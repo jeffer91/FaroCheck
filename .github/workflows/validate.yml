@@ -1,10 +1,13 @@
-name: FaroCheck validation (manual)
+name: FaroCheck validation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   local-checks:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

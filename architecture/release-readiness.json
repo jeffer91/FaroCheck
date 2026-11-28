@@ -98,6 +98,15 @@
       "passed": 38,
       "total": 38,
       "runner": "V8 test/assert shim; not Node or live services"
+    },
+    "activation": {
+      "dedicatedDatabaseCreation": "rejected_free_project_limit",
+      "maxActiveFreeProjects": 2,
+      "activeFreeProjects": 2,
+      "quotedMonthlyUsd": 0,
+      "existingProjectsModified": false,
+      "publicPreview": "workflow_configured_not_verified",
+      "productionEnabled": false
     }
   }
 }
