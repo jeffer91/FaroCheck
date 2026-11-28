@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "releaseAllowed": false,
+  "decision": "blocked",
+  "reviewedCommit": "d0ce342762705f4b1e18e734c5d72524084a02a8",
+  "gates": [
+    {
+      "id": "dedicated_database",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "migrations_and_rls",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "authenticated_web_and_desktop",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "secure_upload_and_worker",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "authorized_source_coverage",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "semantic_model_validation",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "ai_model_validation",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "report_render_and_storage",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "payments_and_reconciliation",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "fiscal_compliance",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "private_admin_hosting",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "windows_signed_installer",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "backup_restore",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "security_and_load",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "commercial_hosting_and_costs",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "privacy_retention_and_terms",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "policy": {
+    "noNewPaidResources": true,
+    "requireHumanReleaseApproval": true
+  },
+  "observations": {
+    "repoHasPages": true,
+    "pagesPublicReachability": "unverified",
+    "workflowRunsAtReview": 0,
+    "supabaseDedicatedProject": false,
+    "isolatedExistingCoreTests": {
+      "passed": 38,
+      "total": 38,
+      "runner": "V8 test/assert shim; not Node or live services"
+    }
+  }
+}

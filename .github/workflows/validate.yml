@@ -1,0 +1,22 @@
+name: FaroCheck validation (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm run build:web
+      - name: Check JavaScript syntax
+        run: find assets modules desktop scripts -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Check Python syntax
+        run: python3 -m compileall -q modules tests/python
+      - name: Report release gates (expected blocked)
+        run: node scripts/check-release.mjs || echo 'Release not approved; this workflow does not deploy.'

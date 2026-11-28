@@ -27,8 +27,10 @@ def render(report):
     for k,v in rows: para(k+': '+str(v))
     for label,value in [(l[6],report['similarityPercent']),(l[7],report['aiPercent'])]:
         para(label)
-        t=Table([['','']],colWidths=[max(1,4.5*value),max(1,4.5*(100-value))],rowHeights=[12])
-        t.setStyle(TableStyle([('BACKGROUND',(0,0),(0,0),colors.HexColor('#245DA8')),('BACKGROUND',(1,0),(1,0),colors.HexColor('#E2E8F0'))]))
+        widths=[4.5*value,4.5*(100-value)]
+        visible=[(w,c) for w,c in zip(widths,('#245DA8','#E2E8F0')) if w>0]
+        t=Table([['']*len(visible)],colWidths=[w for w,_ in visible],rowHeights=[12])
+        t.setStyle(TableStyle([('BACKGROUND',(i,0),(i,0),colors.HexColor(c)) for i,(_,c) in enumerate(visible)]))
         story.append(t)
     para(l[15],'Heading2');para(l[16])
     groups=[(l[11],[(s['title'],s['url'] or s['documentId'],str(s['percent'])+'%') for s in report['sources']]),
@@ -62,7 +64,10 @@ def render(report):
     for row in rows: append(ws,row)
     append(ws,[l[15],l[16]])
     append(ws,[l[25],l[26]])
-    headers=[[l[17],l[4],l[6]],[l[17],l[18],l[19],'Start–end'],[l[17],l[4],l[13],l[18],l[19],l[20]],['Start–end',l[21],l[14],l[20],l[18]]]
+    range_label={'es':'Rango de palabras','en':'Word range','pt':'Intervalo de palavras'}[report['language']]
+    reference_label={'es':'Referencia de fuente','en':'Source reference','pt':'Referência da fonte'}[report['language']]
+    status_label={'es':'Estado','en':'Status','pt':'Estado'}[report['language']]
+    headers=[[l[17],reference_label,l[6]],[l[17],l[18],l[19],range_label],[l[17],reference_label,l[13],l[18],l[19],l[20]],[range_label,l[21],status_label,l[20],l[18]]]
     for (heading,items),header in zip(groups,headers):
         sheet=wb.create_sheet(heading[:31]);append(sheet,header)
         for item in items:append(sheet,item)

@@ -1,34 +1,11 @@
 # FaroCheck
+Originalidad que genera confianza. Los 25 bloques del plan inicial están trabajados en código; el servicio comercial NO está operativo ni aprobado. Ver [auditoría y pendientes](docs/BLOQUE-25.md) y [puertas de lanzamiento](architecture/release-readiness.json).
 
-Originalidad que genera confianza. Primera etapa de desarrollo, no servicio comercial activo.
-
-## Prototipo
-Publicar la raíz como HTML estático desde la rama main (Settings > Pages > Deploy from a branch > main / root). La vista de demostración no solicita datos ni simula análisis reales. GitHub Pages es solo para prototipo; trasladar a alojamiento comercial autorizado antes de vender.
-
-## Requerimientos acordados
-- Portada comercial y acceso con nombre de usuario, correo, contraseña, Google y Facebook.
-- Una revisión = un documento + similitud + estimación IA + un consumo. Los informes no prueban plagio ni autoría.
-- Individual: 2 revisiones gratuitas por mes sin acumulación; compra por uso y suscripción mensual.
-- Institucional: licencias semestrales/anuales; saldo compartido entre múltiples docentes, visible para cada usuario en web y Windows. Administrador consulta historial y consumo por usuario. Recargas adicionales.
-- Informes confidenciales en PDF con fragmentos, fuentes, estimación de IA y código de verificación; repositorio privado institucional para comparación entre estudiantes.
-- Precios, cupos, límite de palabras y vigencia de compras todavía no definidos.
-
-## Activación técnica (pendiente)
-1. Crear proyecto Supabase exclusivo para FaroCheck. Ejecutar la migración 001_core.sql y probar políticas RLS, concurrencia e idempotencia con múltiples usuarios. No usar otra base de datos.
-2. Configurar URL y clave pública anon/publishable en assets/config.js. Nunca incluir clave service_role ni secretos. Habilitar confirmación de correo, URL de sitio y redirecciones autorizadas, configurar OAuth Google y Facebook en sus consolas; activar flags solo tras pruebas.
-3. Implementar endpoint privado de análisis: verificar JWT y pertenencia; reservar con request_id único; validar documento/límites; integrar fuentes de similitud con acceso autorizado y detector IA validado; finalizar ambos resultados con finish_review. No confiar en puntuaciones del cliente. Manejar fallos y reintentos; reserva expira a 30 min. No cobrar análisis fallidos. Diseñar repositorio privado con consentimiento, retención, eliminación y protección de datos; no exponer archivos por URL pública. El esquema de metadata no implementa almacenamiento.
-4. Integrar pagos mediante webhooks autenticados e idempotentes, provisión de licencias y créditos solo en servidor. Crear gestión institucional de altas/bajas de usuarios, detalle de consumo y recargas; no hay compra habilitada.
-5. Generar PDF a partir de resultados persistidos, control de acceso y código verificable que no exponga documentos. Implementar descarga institucional autorizada.
-6. Cliente Windows: carpeta desktop con shell Electron de desarrollo; instalar dependencias, probar y construir en Windows con npm install y npm run dist. OAuth requiere navegador del sistema y callback seguro; firma, distribución, actualización y autorización de licencia pendientes. No distribuir esta versión como producto.
-7. Validar seguridad, privacidad, exactitud, costos y pruebas de carga antes de habilitar análisis real. No hay motores, informes ni instalador publicado todavía.
-
-## Modelo de datos
-La migración define cuentas, membresías, licencias, créditos, revisiones, resultados y metadata documental. El saldo se calcula del servidor, considera reservas activas y excluye créditos vencidos. Las cuentas personales se crean al consultar saldo; el mes gratuito usa America/Guayaquil. La reserva y finalización están restringidas al rol de servicio; se serializan por cuenta. No se guardan documentos ni contraseñas en localStorage. El panel refresca saldo al recuperar foco y cada 30 segundos.
-
-## Arquitectura y plan maestro — bloque 01
-- [Arquitectura](docs/ARQUITECTURA.md)
-- [Requerimientos maestros](docs/REQUERIMIENTOS.md)
-- [Plan de 25 bloques](docs/PLAN.md)
-- [Manifiesto de módulos y dependencias](architecture/manifest.json)
-
-Con Node.js 20 o posterior: `npm test` valida la estructura y `npm run build:web` prepara únicamente los archivos públicos en `dist/web`. La estructura anterior y el prototipo se conservan. No se han habilitado nuevos servicios ni gastos.
+## Demostración estática
+Con Node.js 20 o superior, ejecutar `npm test` y `npm run build:web`. Publicar exclusivamente `dist/web` mediante GitHub Pages Actions (workflow manual pages-preview.yml). No publicar la raíz: expone código y migraciones que no pertenecen al paquete web. No usar GitHub Pages para operar el SaaS comercial; escoger alojamiento autorizado antes de vender. La URL publicada no está verificada; no ingresar datos reales en una demo. `assets/config.js` admite solo URL y clave publicable; nunca service_role. Las claves privadas permanecen en servidor.
+## Arquitectura
+Seis módulos: Web, Desktop, Core, Traducciones, Control y Negocios. Ver [arquitectura](docs/ARQUITECTURA.md), [requerimientos](docs/REQUERIMIENTOS.md), [plan maestro](docs/PLAN.md) y [manifiesto](architecture/manifest.json).
+Una revisión incluye similitud e IA y un crédito solo al publicar ambos informes completos. Dos revisiones gratuitas por mes, sin acumulación. Licencias institucionales de 6/12 meses, saldo compartido. Precios comerciales pendientes. Las estimaciones no prueban autoría ni plagio.
+## Integración
+Crear proyecto Supabase exclusivo previa autorización de costo. Aplicar migraciones 001–018 en orden y probar aislamiento, concurrencia, créditos, pagos y almacenamiento. El proyecto no existe todavía. Integrar carga autorizada, worker, modelos validados, cobertura documental y staging privado. No usar finish_review para completar; la única ruta de éxito es fc_publish_report validada. Autenticación OAuth/MFA y pasarelas sin activar. Facturas SRI no implementadas. Desktop preparado para Windows x64, instalador no construido. Control y Negocios son privados, fuera del paquete web. `npm run check:release` falla mientras existan puertas pendientes; no sustituye controles de servidor. No generar cobros ni análisis comerciales antes de aprobación. 
+[Runbook de recuperación](docs/RUNBOOK-RECUPERACION.md).

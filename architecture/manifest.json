@@ -402,10 +402,11 @@
       "phase": 5,
       "title": "Integración y preparación comercial",
       "acceptance": "Pruebas funcionales, seguridad, calidad, carga, costos y hosting comercial autorizado.",
-      "status": "pending",
+      "status": "integration-foundation-and-release-audit-prepared",
       "dependsOn": [
         24
-      ]
+      ],
+      "blocker": "Commercial release remains blocked: dedicated Supabase project absent; all migrations, browser/Windows, live storage and upload, worker scheduling, model/corpus quality, payments/SRI, private hosting, backup and performance/security tests pending."
     }
   ]
 }

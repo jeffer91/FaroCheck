@@ -37,7 +37,7 @@ end $$;
 -- Only this transaction can make them available and consume the reserved review.
 create function public.fc_publish_report(p_job uuid,p_token uuid,p_report jsonb,p_pdf uuid,p_xlsx uuid)
 returns text language plpgsql security definer set search_path='' as $$
-declare j fc_private.core_jobs%rowtype; r public.reviews%rowtype; rel fc_private.report_releases%rowtype; i fc_private.report_issues%rowtype; ct int;
+declare j fc_private.core_jobs%rowtype; r public.reviews%rowtype; rel fc_private.report_releases%rowtype; i fc_private.report_issues%rowtype; ct int; evidence_batch jsonb;
 begin
  select * into j from fc_private.core_jobs where id=p_job and kind='review' and status='running' and lease_token=p_token and lease_until>clock_timestamp() for update;
  if not found then raise exception 'lease denied';end if;
@@ -57,12 +57,22 @@ begin
  or jsonb_typeof(p_report->'totalWords') is distinct from 'number' or (p_report->>'totalWords')::numeric<100
  or jsonb_typeof(p_report->'sources') is distinct from 'array' or jsonb_typeof(p_report->'exactEvidence') is distinct from 'array'
  or jsonb_typeof(p_report->'semanticEvidence') is distinct from 'array' or jsonb_typeof(p_report->'aiFragments') is distinct from 'array'
+ or jsonb_array_length(p_report->'exactEvidence')>3000 or jsonb_array_length(p_report->'semanticEvidence')>1000 or jsonb_array_length(p_report->'sources')>200 or jsonb_array_length(p_report->'aiFragments')>400
  or jsonb_array_length(p_report->'aiFragments')=0 or p_report#>>'{scope,sourceCoverage}' is distinct from 'validated-authorized-sources'
  then raise exception 'invalid report';end if;
  select * into rel from fc_private.report_releases where enabled and id=(p_report->>'releaseId')::uuid and approved_at<=clock_timestamp() for share;
  if not found or p_report#>>'{methods,exact}' is distinct from rel.similarity_method or p_report#>>'{methods,semanticRevision}' is distinct from rel.semantic_revision or p_report#>>'{methods,aiRevision}' is distinct from rel.ai_revision then raise exception 'release denied';end if;
  -- Resolve all matched source chunks again under current authorization.
- perform public.fc_verify_memory_evidence(p_job,p_token,coalesce((select jsonb_agg(k) from (select distinct jsonb_build_object('document_id',x->>'documentId','ordinal',(x->>'sourceChunk')::int) k from jsonb_array_elements((p_report->'exactEvidence')||(p_report->'semanticEvidence')) x) q),'[]'::jsonb));
+ for evidence_batch in
+ select jsonb_agg(k order by rn) from (
+ select k,row_number() over(order by k::text) rn from (
+ select distinct jsonb_build_object('document_id',x->>'documentId','ordinal',(x->>'sourceChunk')::int) k
+ from jsonb_array_elements((p_report->'exactEvidence')||(p_report->'semanticEvidence')) x
+ ) q
+ ) ordered group by (rn-1)/200
+ loop
+ perform public.fc_verify_memory_evidence(p_job,p_token,evidence_batch);
+ end loop;
  if p_pdf is null or p_xlsx is null or p_pdf=p_xlsx then raise exception 'two report assets required';end if;
  perform 1 from public.file_assets f where f.id in (p_pdf,p_xlsx) order by f.id for update;
  select count(*) into ct from public.file_assets f
