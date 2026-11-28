@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {wordsWithOffsets,unionIntervals,compareText,createEvidenceVerifier,createSimilarityEngine} from '../modules/core/similarity.mjs';
+const text='uno dos tres cuatro cinco seis siete ocho nueve diez once doce';
+const doc=(s=text)=>({text:s,wordCount:wordsWithOffsets(s).length});
+const row=(id,body,ordinal=0,start=0)=>({document_id:id,scope:'global',title:'Source '+id,source_url:'https://example.com/'+id,ordinal,start_char:start,end_char:start+Array.from(body).length,body});
+const ctx={jobId:'j',leaseToken:'l',reviewId:'r',accountId:'a'};
+test('exact match and original evidence',()=>{const r=compareText(doc(),[row('a',text)]);assert.equal(r.percent,100);assert.equal(r.matchedWords,12);assert.equal(r.evidence[0].documentExcerpt,text);assert.equal(r.commercialReady,false)});
+test('partial matches and shared coverage across sources',()=>{const r=compareText(doc(),[row('a','uno dos tres cuatro cinco seis siete ocho'),row('b','cinco seis siete ocho nueve diez once doce')]);assert.equal(r.matchedWords,12);assert.equal(r.percent,100);assert.equal(r.sources.length,2);assert.equal(r.sources[0].matchedWords,8)});
+test('case punctuation normalized, accents preserved',()=>{const s='La educación requiere métodos claros para todos los estudiantes';const r=compareText(doc(s),[row('a','LA EDUCACIÓN, REQUIERE MÉTODOS CLAROS PARA TODOS LOS ESTUDIANTES.')]);assert.equal(r.percent,100);assert.equal(compareText(doc(s),[row('a','La educacion requiere metodos claros para todos los estudiantes')]).percent,0)});
+test('no match and empty corpus scoped only',()=>{for(const a of [[],[row('a','completely unrelated words')]]){const r=compareText(doc(),a);assert.equal(r.percent,0);assert.equal(r.commercialReady,false)}});
+test('short match below threshold excluded',()=>assert.equal(compareText(doc(),[row('a','uno dos tres cuatro cinco seis siete')]).matchedWords,0));
+test('unicode offsets preserve astral characters',()=>{const s='😀 '+text;const r=compareText(doc(s),[row('a','😀 '+text,0,10)]);assert.equal(r.evidence[0].documentStart,3);assert.equal(r.evidence[0].sourceStart,12);assert.equal(s.slice(r.evidence[0].documentStart,r.evidence[0].documentEnd),text)});
+test('overlap interval union and invalid bounds',()=>{assert.deepEqual(unionIntervals([[0,8],[4,12]],12),{intervals:[[0,12]],matchedWords:12});assert.throws(()=>unionIntervals([[0,13]],12))});
+test('duplicate chunks and wrong word count rejected',()=>{assert.throws(()=>compareText(doc(),[row('a',text),row('a',text)]));assert.throws(()=>compareText({...doc(),wordCount:99},[]))});
+test('bounded work fails closed, never returns partial percentage',()=>{assert.throws(()=>compareText(doc(),[row('a',text)],{maxOperations:1}),{code:'quota_exhausted'})});
+test('authoritative evidence replaces caller text',async()=>{const actual=row('a',text);const engine=createSimilarityEngine({verifyEvidence:createEvidenceVerifier(async(n,args)=>{assert.equal(args.p_token,'l');return {data:[actual]}})});const r=await engine.similarity(ctx,doc(),{verified:true,items:[row('a','fabricated')]});assert.equal(r.percent,100);assert.equal(r.evidence[0].sourceExcerpt,text)});
+test('missing or unauthorized evidence fails closed',async()=>{const engine=createSimilarityEngine({verifyEvidence:createEvidenceVerifier(async()=>({data:[]}))});await assert.rejects(engine.similarity(ctx,doc(),{verified:true,items:[row('a',text)]}),{code:'invalid_result'});await assert.rejects(engine.similarity({},doc(),{verified:true,items:[]}),{code:'policy_denied'})});

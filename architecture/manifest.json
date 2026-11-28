@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "document-processing-prepared",
+      "status": "text-similarity-engine-prepared",
       "block": 6
     },
     {
@@ -257,10 +257,11 @@
       "phase": 3,
       "title": "Antiplagio textual",
       "acceptance": "Coincidencias verificadas, fragmentos, fuentes y porcentaje sin duplicados.",
-      "status": "pending",
+      "status": "text-similarity-engine-implemented-awaiting-corpus-validation",
       "dependsOn": [
         11
-      ]
+      ],
+      "blocker": "Dedicated database, migration and live source revalidation, corpus recall/precision tests, authorized external and multilingual retrieval, OCR/completeness and final publication integration pending."
     },
     {
       "id": 13,
