@@ -86,7 +86,7 @@
       "serverServices": [
         "core"
       ],
-      "status": "private-technology-dashboard-prepared",
+      "status": "private-control-and-diagnostics-prepared",
       "block": 22
     },
     {
@@ -391,10 +391,11 @@
       "phase": 5,
       "title": "Diagnóstico y recuperación",
       "acceptance": "Alertas, errores, reintentos, auditoría, copias de seguridad y recuperación.",
-      "status": "pending",
+      "status": "diagnostic_alert_and_bounded_recovery_prepared",
       "dependsOn": [
         23
-      ]
+      ],
+      "blocker": "Dedicated DB, worker scheduling, live health probes, backup/restore evidence, isolated recovery drills and concurrency tests pending; no operational monitoring deployed."
     },
     {
       "id": 25,

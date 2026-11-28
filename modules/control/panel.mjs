@@ -1,10 +1,11 @@
 import {createControlService} from './service.mjs';
+import {mountDiagnostics} from './diagnostic-panel.mjs';
 // Mounted only by a private authenticated host. Never pass a service-role client.
 export function mountControl(root,{rpc,language='es'}={}){
  if(!root||typeof rpc!=='function')throw Error('authenticated host required');
  const langs=['es','en','pt'],L=langs.includes(language)?langs.indexOf(language):0;
  const txt=(es,en,pt)=>[es,en,pt][L],service=createControlService(rpc);
- let disposed=false,working=false;
+ let disposed=false,working=false,diagnostics=null;
  const el=(tag,text,parent=root)=>{const n=document.createElement(tag);if(text!==null)n.textContent=String(text);parent.append(n);return n};
  const num=n=>new Intl.NumberFormat(langs[L]).format(n);
  const bytes=n=>n===null?txt('Sin medición','Not measured','Sem medição'):num(Math.round(n/1048576*100)/100)+' MiB';
@@ -13,6 +14,7 @@ export function mountControl(root,{rpc,language='es'}={}){
  const pause=(parent,label,fn)=>{const b=el('button',label,parent);b.onclick=async()=>{if(working||disposed||!window.confirm(txt('¿Confirmar pausa?','Confirm pause?','Confirmar pausa?')))return;working=true;b.disabled=true;try{if(await fn()!==true)throw Error();working=false;await refresh()}catch{working=false;if(!disposed){root.replaceChildren();el('p',txt('No se pudo confirmar la acción. Actualiza antes de repetir.','Action not confirmed. Refresh before retrying.','Ação não confirmada. Atualize antes de repetir.'));retry()}}};};
  function retry(){const b=el('button',txt('Actualizar','Refresh','Atualizar'));b.onclick=refresh;}
  function render(s){
+  diagnostics?.dispose();diagnostics=null;
   root.replaceChildren();el('h1','FaroCheck Control');el('p',txt('Administración tecnológica privada','Private technology administration','Administração tecnológica privada'));el('small',new Date(s.as_of).toLocaleString(langs[L]));retry();
   const cards=el('div',null);cards.className='control-cards';
   for(const [name,value] of [[txt('Fuentes globales','Global sources','Fontes globais'),num(s.memory.global_documents)],[txt('Documentos institucionales (total)','Institution documents (total)','Documentos institucionais (total)'),num(s.memory.institution_documents)],[txt('Nuevas fuentes en 24 h','New sources in 24h','Novas fontes em 24h'),num(s.memory.new_global_24h)],[txt('Fragmentos','Chunks','Fragmentos'),num(s.memory.chunks)],[txt('Vectores activos','Active vectors','Vetores ativos'),num(s.memory.vectors)],[txt('Base de datos','Database','Banco de dados'),bytes(s.storage.database_bytes)]]){const c=el('article',null,cards);el('small',name,c);el('strong',value,c)}
@@ -22,7 +24,8 @@ export function mountControl(root,{rpc,language='es'}={}){
   el('h2',txt('Fuentes por idioma y temática','Sources by language and topic','Fontes por idioma e tema'));addTable(root,[txt('Idioma','Language','Idioma'),txt('Cantidad','Count','Quantidade')],s.languages.map(x=>[x.language,num(x.count)]));addTable(root,[txt('Temática','Topic','Tema'),txt('Cantidad','Count','Quantidade')],s.topics.map(x=>[x.topic,num(x.count)]));el('h2',txt('Candidatos globales recientes','Recent global candidates','Candidatos globais recentes'));addTable(root,[txt('Título','Title','Título'),txt('Proveedor','Provider','Provedor'),txt('Estado','State','Estado')],s.sources.map(x=>[x.title,x.provider,x.state]));
   el('h2',txt('Cola y modelos','Queue and models','Fila e modelos'));addTable(root,[txt('Tipo','Kind','Tipo'),txt('Estado','Status','Estado'),txt('Cantidad','Count','Quantidade')],s.jobs.map(x=>[x.kind,x.status,num(x.count)]));el('p',txt('Modelos semánticos habilitados','Enabled semantic models','Modelos semânticos ativos')+': '+s.models.semantic_enabled);el('p',txt('Publicación de informes','Report publication','Publicação de relatórios')+': '+status(s.models.release_enabled));el('p',txt('Precisión: sin evaluación real registrada.','Accuracy: no real evaluation recorded.','Precisão: sem avaliação real registrada.'));if(s.models.release_enabled)pause(root,txt('Pausar publicación','Pause publication','Pausar publicação'),()=>service.pausePublication());
   el('h2',txt('Presupuesto tecnológico','Technology budget','Orçamento tecnológico'));el('p',txt('Presupuesto inicial: USD 0. Recursos pagos no autorizados.','Initial budget: USD 0. Paid resources not authorized.','Orçamento inicial: USD 0. Recursos pagos não autorizados.'));el('p',txt('Costo real: sin medición de facturación.','Actual cost: no billing measurement.','Custo real: sem medição de faturamento.'));
+  const diagnosticsRoot=el('section',null);diagnostics=mountDiagnostics(diagnosticsRoot,{rpc,language:langs[L]});
  }
- async function refresh(){if(working||disposed)return;working=true;root.replaceChildren();el('p',txt('Consultando servidor...','Loading server...','Consultando servidor...'));try{const s=await service.snapshot();if(!disposed)render(s)}catch{if(!disposed){root.replaceChildren();el('p',txt('Acceso denegado o servidor no disponible. Se requiere rol Control y MFA.','Access denied or server unavailable. Control role and MFA required.','Acesso negado ou servidor indisponível. Função Control e MFA necessárias.'));retry()}}finally{working=false}}
- refresh();return {dispose(){disposed=true;root.replaceChildren()}};
+ async function refresh(){if(working||disposed)return;working=true;diagnostics?.dispose();diagnostics=null;root.replaceChildren();el('p',txt('Consultando servidor...','Loading server...','Consultando servidor...'));try{const s=await service.snapshot();if(!disposed)render(s)}catch{if(!disposed){root.replaceChildren();el('p',txt('Acceso denegado o servidor no disponible. Se requiere rol Control y MFA.','Access denied or server unavailable. Control role and MFA required.','Acesso negado ou servidor indisponível. Função Control e MFA necessárias.'));retry()}}finally{working=false}}
+ refresh();return {dispose(){disposed=true;diagnostics?.dispose();root.replaceChildren()}};
 }
