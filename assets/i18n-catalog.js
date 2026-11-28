@@ -1,4 +1,4 @@
-// Initial locally stored translations; no API is called for interface text.
+// Local catalog.
 export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
   "FaroCheck | Originalidad que genera confianza": {
     "es": "FaroCheck | Originalidad que genera confianza",
@@ -779,5 +779,185 @@ export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
     "es": "Administración comercial",
     "en": "Business administration",
     "pt": "Administração comercial"
+  },
+  "Ir al contenido": {
+    "es": "Ir al contenido",
+    "en": "Skip to content",
+    "pt": "Ir ao conteúdo"
+  },
+  "Cómo funciona": {
+    "es": "Cómo funciona",
+    "en": "How it works",
+    "pt": "Como funciona"
+  },
+  "Navegación principal": {
+    "es": "Navegación principal",
+    "en": "Main navigation",
+    "pt": "Navegação principal"
+  },
+  "Originalidad que genera confianza.": {
+    "es": "Originalidad que genera confianza.",
+    "en": "Originality that inspires confidence.",
+    "pt": "Originalidade que gera confiança."
+  },
+  "EN DESARROLLO · DEMOSTRACIÓN DISPONIBLE": {
+    "es": "EN DESARROLLO · DEMOSTRACIÓN DISPONIBLE",
+    "en": "IN DEVELOPMENT · DEMO AVAILABLE",
+    "pt": "EM DESENVOLVIMENTO · DEMONSTRAÇÃO DISPONÍVEL"
+  },
+  "Explorar demostración": {
+    "es": "Explorar demostración",
+    "en": "Explore demo",
+    "pt": "Explorar demonstração"
+  },
+  "Plan gratuito previsto: 2 revisiones al mes, sin tarjeta.": {
+    "es": "Plan gratuito previsto: 2 revisiones al mes, sin tarjeta.",
+    "en": "Planned free plan: 2 reviews per month, no card required.",
+    "pt": "Plano gratuito previsto: 2 revisões por mês, sem cartão."
+  },
+  "Documento de demostración": {
+    "es": "Documento de demostración",
+    "en": "Demo document",
+    "pt": "Documento de demonstração"
+  },
+  "Resultados ilustrativos, no corresponden a un análisis real.": {
+    "es": "Resultados ilustrativos, no corresponden a un análisis real.",
+    "en": "Illustrative results, not from a real analysis.",
+    "pt": "Resultados ilustrativos, não correspondem a uma análise real."
+  },
+  "PDF, DOCX y TXT": {
+    "es": "PDF, DOCX y TXT",
+    "en": "PDF, DOCX and TXT",
+    "pt": "PDF, DOCX e TXT"
+  },
+  "Dos análisis en una revisión": {
+    "es": "Dos análisis en una revisión",
+    "en": "Two analyses in one review",
+    "pt": "Duas análises em uma revisão"
+  },
+  "Informes confidenciales": {
+    "es": "Informes confidenciales",
+    "en": "Confidential reports",
+    "pt": "Relatórios confidenciais"
+  },
+  "CÓMO FUNCIONA": {
+    "es": "CÓMO FUNCIONA",
+    "en": "HOW IT WORKS",
+    "pt": "COMO FUNCIONA"
+  },
+  "De tu documento al informe": {
+    "es": "De tu documento al informe",
+    "en": "From your document to the report",
+    "pt": "Do seu documento ao relatório"
+  },
+  "Carga tu documento": {
+    "es": "Carga tu documento",
+    "en": "Upload your document",
+    "pt": "Envie seu documento"
+  },
+  "Selecciona un archivo PDF, DOCX o TXT.": {
+    "es": "Selecciona un archivo PDF, DOCX o TXT.",
+    "en": "Choose a PDF, DOCX or TXT file.",
+    "pt": "Selecione um arquivo PDF, DOCX ou TXT."
+  },
+  "Revisión integral": {
+    "es": "Revisión integral",
+    "en": "Combined review",
+    "pt": "Revisão integrada"
+  },
+  "El sistema compara fuentes autorizadas y analiza patrones de escritura.": {
+    "es": "El sistema compara fuentes autorizadas y analiza patrones de escritura.",
+    "en": "The system compares authorized sources and analyzes writing patterns.",
+    "pt": "O sistema compara fontes autorizadas e analisa padrões de escrita."
+  },
+  "Consulta tus evidencias": {
+    "es": "Consulta tus evidencias",
+    "en": "Review your evidence",
+    "pt": "Consulte suas evidências"
+  },
+  "Recibe resultados y fragmentos identificados para su revisión humana.": {
+    "es": "Recibe resultados y fragmentos identificados para su revisión humana.",
+    "en": "Receive results and identified passages for human review.",
+    "pt": "Receba resultados e trechos identificados para revisão humana."
+  },
+  "Flujo previsto para el lanzamiento. La demostración no recibe archivos.": {
+    "es": "Flujo previsto para el lanzamiento. La demostración no recibe archivos.",
+    "en": "Planned launch workflow. The demo does not accept files.",
+    "pt": "Fluxo previsto para o lançamento. A demonstração não recebe arquivos."
+  },
+  "Precio por definir": {
+    "es": "Precio por definir",
+    "en": "Pricing to be announced",
+    "pt": "Preço a definir"
+  },
+  "2 revisiones cada mes": {
+    "es": "2 revisiones cada mes",
+    "en": "2 reviews every month",
+    "pt": "2 revisões por mês"
+  },
+  "Sin acumulación": {
+    "es": "Sin acumulación",
+    "en": "No rollover",
+    "pt": "Sem acúmulo"
+  },
+  "Ambos detectores incluidos": {
+    "es": "Ambos detectores incluidos",
+    "en": "Both detectors included",
+    "pt": "Ambos os detectores incluídos"
+  },
+  "Sin suscripción": {
+    "es": "Sin suscripción",
+    "en": "No subscription",
+    "pt": "Sem assinatura"
+  },
+  "Paquetes de revisiones": {
+    "es": "Paquetes de revisiones",
+    "en": "Review packages",
+    "pt": "Pacotes de revisões"
+  },
+  "Renovación mensual": {
+    "es": "Renovación mensual",
+    "en": "Monthly renewal",
+    "pt": "Renovação mensal"
+  },
+  "Cupo por definir": {
+    "es": "Cupo por definir",
+    "en": "Quota to be announced",
+    "pt": "Cota a definir"
+  },
+  "Saldo compartido entre usuarios autorizados": {
+    "es": "Saldo compartido entre usuarios autorizados",
+    "en": "Shared balance across authorized users",
+    "pt": "Saldo compartilhado entre usuários autorizados"
+  },
+  "Cuentas múltiples sin cobro por usuario": {
+    "es": "Cuentas múltiples sin cobro por usuario",
+    "en": "Multiple accounts without per-user fees",
+    "pt": "Várias contas sem cobrança por usuário"
+  },
+  "Repositorio privado institucional": {
+    "es": "Repositorio privado institucional",
+    "en": "Private institutional repository",
+    "pt": "Repositório institucional privado"
+  },
+  "Acceso web y aplicación Windows prevista": {
+    "es": "Acceso web y aplicación Windows prevista",
+    "en": "Web access and planned Windows application",
+    "pt": "Acesso web e aplicativo Windows previsto"
+  },
+  "Conoce FaroCheck antes del lanzamiento": {
+    "es": "Conoce FaroCheck antes del lanzamiento",
+    "en": "Explore FaroCheck before launch",
+    "pt": "Conheça o FaroCheck antes do lançamento"
+  },
+  "Explora el panel con datos de ejemplo. No necesitas crear una cuenta ni cargar documentos.": {
+    "es": "Explora el panel con datos de ejemplo. No necesitas crear una cuenta ni cargar documentos.",
+    "en": "Explore the dashboard with sample data. No account or document upload is needed.",
+    "pt": "Explore o painel com dados de exemplo. Não é necessário criar conta nem enviar documentos."
+  },
+  "Las tarifas comerciales se anunciarán al lanzamiento.": {
+    "es": "Las tarifas comerciales se anunciarán al lanzamiento.",
+    "en": "Commercial prices will be announced at launch.",
+    "pt": "Os preços comerciais serão anunciados no lançamento."
   }
 }).map(([key,entry])=>[key,Object.freeze(entry)])));

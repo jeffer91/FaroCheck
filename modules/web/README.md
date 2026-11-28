@@ -1,2 +1,2 @@
 # FaroCheck Web
-Entrada actual: index.html y assets/. Cliente público sin secretos. Usa servicios HTTPS autorizados de Core y Negocios; catálogos públicos de Traducciones. La interfaz existente permanece intacta. Desarrollo funcional principal: bloques 16–20.
+Portada responsive y demostración estática ES/EN/PT. Ver [bloque 16](../../docs/BLOQUE-16.md).

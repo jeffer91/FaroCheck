@@ -21,7 +21,7 @@
         "core",
         "business"
       ],
-      "status": "prototype",
+      "status": "responsive-commercial-preview",
       "block": 16
     },
     {
@@ -301,10 +301,11 @@
       "phase": 4,
       "title": "FaroCheck Web",
       "acceptance": "Portada comercial, navegación, responsive, idiomas y paquete público desplegable.",
-      "status": "pending",
+      "status": "commercial-preview-implemented-awaiting-pages-and-browser-validation",
       "dependsOn": [
         15
-      ]
+      ],
+      "blocker": "GitHub Pages settings/deployment and real browser tests unverified. Commercial hosting, validated engines, authentication and checkout pending."
     },
     {
       "id": 17,
