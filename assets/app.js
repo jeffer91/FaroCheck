@@ -2,6 +2,7 @@ import {config} from './config.js';
 import {authMode,validateAuthInput,callbackInfo,redirectURL} from './auth-flow.js';
 import {createLocalizer} from './i18n.js';
 import {pageHistory,validVerificationCode,safeDownloadUrl} from './dashboard.js';
+import {createInstitutionService} from './institution.js';
 const $=id=>document.getElementById(id);
 const locale=createLocalizer(document,window), t=key=>locale.t(key);
 let historyRows=null, historyMessage='', page=0, hasNext=false, historyVersion=0, downloadBusy=false;
@@ -47,11 +48,11 @@ async function init(){
  }catch(e){ready=false;client=null;notice('authnotice','No se pudo conectar al servicio de acceso. Intenta más tarde.')}
  finally{initializing=false;updateForm()}
 }
-function showPublic(){refreshVersion++;historyVersion++;page=0;hasNext=false;$('historyfilter').value='all';$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','');$('verifycode').disabled=true;$('verifybutton').disabled=true;session=null;demo=false;$('profile').hidden=true;$('public').hidden=false;$('dashboard').hidden=true;$('navlinks').hidden=false;$('skip').href='#public';$('login').hidden=false;balances=[];historyRows=null;historyMessage='';$('history').replaceChildren();$('account').replaceChildren()}
+function showPublic(){resetInstitution();refreshVersion++;historyVersion++;page=0;hasNext=false;$('historyfilter').value='all';$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','');$('verifycode').disabled=true;$('verifybutton').disabled=true;session=null;demo=false;$('profile').hidden=true;$('public').hidden=false;$('dashboard').hidden=true;$('navlinks').hidden=false;$('skip').href='#public';$('login').hidden=false;balances=[];historyRows=null;historyMessage='';$('history').replaceChildren();$('account').replaceChildren()}
 function showDashboard(){if($('auth').open)$('auth').close();$('public').hidden=true;$('dashboard').hidden=false;$('navlinks').hidden=true;$('skip').href='#dashboard';$('login').hidden=true;window.scrollTo(0,0)}
 function setAccounts(rows){balances=rows;$('account').replaceChildren(...rows.map(r=>{const o=document.createElement('option');o.value=r.account_id;o.textContent=demo?t(r.name):r.name;return o}));renderBalance()}
 function renderBalance(){const r=balances.find(x=>x.account_id===$('account').value);$('reserved').textContent=r&&[r.allocated,r.used,r.available].every(x=>Number.isSafeInteger(Number(x)))?String(Math.max(0,Number(r.allocated)-Number(r.used)-Number(r.available))):'—';for(const [id,key] of [['allocated','allocated'],['used','used'],['remaining','available']])$(id).textContent=r?String(r[key]):'—';$('expiry').textContent=r?.next_expiry?t('Próximo vencimiento:')+' '+new Date(r.next_expiry).toLocaleDateString(locale.language,{timeZone:'America/Guayaquil'}):''}
-async function showSession(s){if(demo||recovering||!s?.user?.id)return;if(!s.user.email_confirmed_at){showPublic();openAuth();notice('authnotice','Acceso pendiente de confirmación de correo.');return}if(session?.user?.id!==s.user.id){historyVersion++;page=0;historyRows=null;historyMessage='';hasNext=false;balances=[];$('account').replaceChildren();$('history').replaceChildren();$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','')}session=s;$('verifycode').disabled=false;$('verifybutton').disabled=false;$('profile').hidden=false;$('identity').textContent=s.user.email||t('Cuenta FaroCheck');showDashboard();await refresh()}
+async function showSession(s){if(demo||recovering||!s?.user?.id)return;if(!s.user.email_confirmed_at){showPublic();openAuth();notice('authnotice','Acceso pendiente de confirmación de correo.');return}if(session?.user?.id!==s.user.id){resetInstitution();historyVersion++;page=0;historyRows=null;historyMessage='';hasNext=false;balances=[];$('account').replaceChildren();$('history').replaceChildren();$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','')}session=s;$('verifycode').disabled=false;$('verifybutton').disabled=false;$('profile').hidden=false;$('identity').textContent=s.user.email||t('Cuenta FaroCheck');showDashboard();await refresh()}
 async function refresh(){
  if(demo)return;
  if(!client||!session)return;
@@ -61,8 +62,8 @@ async function refresh(){
  const {data,error}=await client.rpc('my_balances');if(error)throw error;if(v!==refreshVersion)return;
  const old=$('account').value;setAccounts(data||[]);if(balances.some(r=>r.account_id===old)){$('account').value=old;renderBalance()}else{page=0;historyVersion++;historyRows=null;hasNext=false;renderHistory()}
  notice('dashnotice','Saldo obtenido del servidor. El análisis real todavía no está habilitado.');
- await history(v);
- }catch(e){if(v===refreshVersion){setAccounts([]);historyRows=null;historyMessage='';$('history').replaceChildren();notice('dashnotice','No se pudo consultar el saldo central. No se puede iniciar una revisión.')}}
+ await history(v);if(!institutionData||old!==$('account').value||!$('institutioncontent').querySelector('form'))await loadInstitution();
+ }catch(e){if(v===refreshVersion){resetInstitution();setAccounts([]);historyRows=null;historyMessage='';$('history').replaceChildren();notice('dashnotice','No se pudo consultar el saldo central. No se puede iniciar una revisión.')}}
 }
 const statusLabel={reserved:'En proceso',completed:'Completadas',failed:'Fallidas',expired:'Reserva vencida'};
 function demoHistory(){const isOrg=$('account').value==='demo-org';return (isOrg?[['33333333-3333-4333-8333-333333333333','completed','2026-11-24T14:00:00Z',18,32],['44444444-4444-4444-8444-444444444444','failed','2026-11-23T14:00:00Z',null,null]]:[]).map(([id,status,created_at,similarity_percent,ai_percent])=>({id,status,created_at,similarity_percent,ai_percent,pdf_available:false,xlsx_available:false}));}
@@ -106,7 +107,47 @@ $('verifyform').onsubmit=async e=>{
 $('historyfilter').onchange=()=>{page=0;history()};
 $('prevpage').onclick=()=>{if(page>0){page--;history()}};
 $('nextpage').onclick=()=>{if(hasNext){page++;history()}};
-function changeLanguage(){if(!locale.set($('language').value))return;updateForm();for(const id of ['authnotice','dashnotice','verifynotice','downloadnotice'])notice(id,$(id).dataset.message||'');const old=$('account').value;setAccounts(balances);if(balances.some(r=>r.account_id===old)){$('account').value=old;renderBalance()}if(demo)$('identity').textContent=t('Demostración · datos ficticios');else if(session)$('identity').textContent=session.user.email||t('Cuenta FaroCheck');renderHistory()}
+
+let institutionVersion=0,institutionData=null,institutionBusy=false;
+function resetInstitution(){institutionVersion++;institutionData=null;$('institutionpanel').hidden=true;$('institutioncontent').replaceChildren();$('inviteacceptpanel').hidden=true;$('inviteacceptcode').value='';notice('inviteacceptnotice','')}
+async function loadInstitution(){
+ const version=++institutionVersion,account=$('account').value,user=session?.user?.id;
+ institutionData=null;$('institutioncontent').replaceChildren();$('institutionpanel').hidden=true;$('inviteacceptpanel').hidden=demo||!user;
+ if(demo){if(account==='demo-org'){institutionData={name:t('Institución · licencia semestral (ejemplo)'),role:'admin',owner:true,can_manage:false,licenses:[{term_months:6,starts_at:'2026-09-01T05:00:00Z',ends_at:'2027-03-01T05:00:00Z',status:'active'}],usage:[{user_id:'demo1',name:'Docente 1',role:'reviewer',completed:200,reserved:0,failed:3},{user_id:'demo2',name:'Docente 2',role:'reviewer',completed:112,reserved:0,failed:1}],more_usage:false};renderInstitution()}return}
+ if(!client||!user||!account)return;
+ try{const data=await createInstitutionService((n,a)=>client.rpc(n,a)).overview(account);if(version!==institutionVersion||user!==session?.user?.id||account!==$('account').value||demo)return;institutionData=data;renderInstitution()}
+ catch{if(version===institutionVersion&&user===session?.user?.id&&!demo){$('institutionpanel').hidden=false;$('institutioncontent').textContent=t('No se pudo consultar la institución.')}}
+}
+function renderInstitution(){
+ const root=$('institutioncontent');root.replaceChildren();$('institutionpanel').hidden=!institutionData;if(!institutionData)return;
+ const data=institutionData;
+ const add=(parent,tag,label)=>{const e=document.createElement(tag);e.textContent=label;parent.append(e);return e};
+ add(root,'h3',t('Licencias y equipo'));
+ if(!data.licenses.length)add(root,'p',t('Sin licencia confirmada.'));
+ const statuses={active:'Licencia activa',scheduled:'Licencia programada',expired:'Licencia vencida',revoked:'Licencia revocada'};
+ for(const l of data.licenses){add(root,'p',t(statuses[l.status])+' · '+t(l.term_months===6?'6 meses':'12 meses')+' · '+new Date(l.starts_at).toLocaleDateString(locale.language)+' – '+new Date(l.ends_at).toLocaleDateString(locale.language))}
+ if(data.role!=='admin')return;
+ add(root,'h3',t('Consumo histórico por usuario'));
+ const roles={admin:'Administrador',reviewer:'Docente',former:'Exmiembro'};
+ for(const u of data.usage.slice(0,100)){
+ const row=document.createElement('article');row.className='institution-member';root.append(row);
+ add(row,'strong',u.name+' · '+t(roles[u.role]));add(row,'p',t('Consumidas')+': '+u.completed+' · '+t('Revisiones reservadas')+': '+u.reserved+' · '+t('Fallidas')+': '+u.failed);
+ if(!demo&&data.can_manage&&u.role!=='former'&&u.user_id!==session?.user?.id&&(u.role!=='admin'||data.owner)){
+ const button=add(row,'button',t('Revocar acceso'));button.className='outline';button.disabled=institutionBusy;button.onclick=async()=>{if(institutionBusy||!window.confirm(t('¿Revocar el acceso de este usuario?')))return;const account=$('account').value,user=session?.user?.id;institutionBusy=true;button.disabled=true;try{await createInstitutionService((n,a)=>client.rpc(n,a)).remove(account,u.user_id);if(user===session?.user?.id&&account===$('account').value){await loadInstitution();notice('dashnotice','Acceso revocado.')}}catch{if(user===session?.user?.id)notice('dashnotice','No se pudo revocar el acceso.')}finally{institutionBusy=false;button.disabled=false}};
+ }
+ }
+ if(data.more_usage)add(root,'small',t('Primeros 100 usuarios; listado completo pendiente.'));
+ if(demo)return;
+ if(!data.can_manage){add(root,'p',t('Se requiere autenticación multifactor para gestionar el equipo.'));return}
+ const form=document.createElement('form');form.className='verify-form';root.append(form);
+ const label=add(form,'label',t('Invitar docente')),email=document.createElement('input');email.type='email';email.maxLength=254;email.required=true;email.autocomplete='off';label.append(email);
+ const btn=add(form,'button',t('Generar invitación'));btn.type='submit';btn.disabled=institutionBusy;
+ const output=add(form,'p','');output.className='notice';output.setAttribute('role','status');
+ form.onsubmit=async e=>{e.preventDefault();if(institutionBusy||demo||!session)return;const account=$('account').value,user=session.user.id;institutionBusy=true;btn.disabled=true;output.textContent='';try{const code=await createInstitutionService((n,a)=>client.rpc(n,a)).invite(account,email.value,'reviewer');if(user===session?.user?.id&&account===$('account').value&&!demo&&form.isConnected){output.textContent=t('Comparte el código de forma privada con el destinatario. Caduca en 48 horas.')+' '+code;email.value=''}}catch{if(form.isConnected)output.textContent=t('No se pudo generar la invitación.')}finally{institutionBusy=false;btn.disabled=false}};
+}
+$('inviteacceptform').onsubmit=async e=>{e.preventDefault();if(demo||!session||!client||institutionBusy)return;const user=session.user.id;institutionBusy=true;try{await createInstitutionService((n,a)=>client.rpc(n,a)).accept($('inviteacceptcode').value);if(user===session?.user?.id&&!demo){$('inviteacceptcode').value='';notice('inviteacceptnotice','Invitación aceptada.');await refresh()}}catch{if(user===session?.user?.id&&!demo)notice('inviteacceptnotice','Invitación no válida o no disponible.')}finally{institutionBusy=false}};
+
+function changeLanguage(){if(!locale.set($('language').value))return;updateForm();for(const id of ['authnotice','dashnotice','verifynotice','downloadnotice','inviteacceptnotice'])notice(id,$(id).dataset.message||'');const old=$('account').value;setAccounts(balances);if(balances.some(r=>r.account_id===old)){$('account').value=old;renderBalance()}if(demo)$('identity').textContent=t('Demostración · datos ficticios');else if(session)$('identity').textContent=session.user.email||t('Cuenta FaroCheck');renderHistory();renderInstitution()}
 $('language').onchange=changeLanguage;
 $('login').onclick=()=>openAuth('signin');
 document.querySelectorAll('[data-access]').forEach(b=>b.onclick=()=>openAuth(b.dataset.access==='signup'?'signup':'signin'));
@@ -140,12 +181,12 @@ $('authform').onsubmit=async e=>{
  finally{$('password').value='';$('confirm').value='';busy=false;updateForm()}
 };
 document.querySelectorAll('[data-provider]').forEach(b=>b.onclick=async()=>{const provider=b.dataset.provider;if(!client||busy||!['google','facebook'].includes(provider)||!config[provider+'Enabled'])return;busy=true;updateForm();try{const {error}=await client.auth.signInWithOAuth({provider,options:{redirectTo:redirectURL(location.href)}});if(error)throw error}catch{notice('authnotice','No se pudo iniciar el acceso externo.')}finally{busy=false;updateForm()}});
-function startDemo(){if(busy||recovering||(initializing&&configured))return;$('password').value='';$('confirm').value='';$('profile').hidden=true;demo=true;session=null;refreshVersion++;historyVersion++;page=0;$('historyfilter').value='all';$('verifycode').disabled=true;$('verifybutton').disabled=true;$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','');$('identity').textContent=t('Demostración · datos ficticios');setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');historyRows=null;historyMessage='';showDashboard();history()}
+function startDemo(){if(busy||recovering||(initializing&&configured))return;resetInstitution();$('password').value='';$('confirm').value='';$('profile').hidden=true;demo=true;session=null;refreshVersion++;historyVersion++;page=0;$('historyfilter').value='all';$('verifycode').disabled=true;$('verifybutton').disabled=true;$('verifycode').value='';notice('verifynotice','');notice('downloadnotice','');$('identity').textContent=t('Demostración · datos ficticios');setAccounts([{account_id:'demo-personal',name:'Individual · gratuito (ejemplo)',allocated:2,used:0,available:2},{account_id:'demo-org',name:'Institución · licencia semestral (ejemplo)',allocated:1000,used:312,available:688}]);notice('dashnotice','Demostración visual: saldos ficticios, sin acceso a cuentas reales ni análisis.');historyRows=null;historyMessage='';showDashboard();history();loadInstitution()}
 $('demo').onclick=startDemo;
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=startDemo);
 
 $('logout').onclick=async()=>{if(!demo&&client){const {error}=await client.auth.signOut({scope:'local'});if(error){notice('dashnotice','No se pudo cerrar sesión. Intenta nuevamente.');return}}showPublic()};
-$('account').onchange=()=>{page=0;notice('downloadnotice','');renderBalance();history()};$('refresh').onclick=()=>demo?history():refresh();
+$('account').onchange=()=>{page=0;notice('downloadnotice','');renderBalance();history();loadInstitution()};$('refresh').onclick=()=>demo?(history(),loadInstitution()):refresh();
 setInterval(()=>{if(session&&!demo&&!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&!demo)refresh()});
 
 locale.apply();updateForm();init();

@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {institutionTerm,institutionBalance,validInviteCode,normalizeInstitution,createInstitutionService} from '../assets/institution.js';
+const at='2026-11-27T12:00:00Z',g={id:'base',quantity:1000,used:312,reserved:4,startsAt:'2026-09-01T05:00:00Z',endsAt:'2027-03-01T05:00:00Z',authorized:true};
+test('only six and twelve months',()=>{assert.equal(institutionTerm(6),6);assert.equal(institutionTerm(12),12);assert.throws(()=>institutionTerm(3))});
+test('shared grant and topup',()=>{assert.deepEqual(institutionBalance([g,{...g,id:'topup',quantity:200,used:0,reserved:0}],at),{allocated:1200,used:312,reserved:4,available:884})});
+test('expired or unauthorized credit excluded',()=>{assert.equal(institutionBalance([{...g,authorized:false},{...g,id:'old',startsAt:'2025-01-01T05:00:00Z',endsAt:'2026-01-01T05:00:00Z'}],at).available,0)});
+test('duplicate and excessive usage denied',()=>{assert.throws(()=>institutionBalance([g,g],at));assert.throws(()=>institutionBalance([{...g,used:1001}],at))});
+test('reviewer cannot receive other members usage',()=>{assert.throws(()=>normalizeInstitution({role:'reviewer',name:'test',licenses:[],usage:[{user_id:'x',name:'x',role:'admin',completed:1,reserved:0,failed:0}]}))});
+test('invitation token and RPC scope',async()=>{const calls=[];const s=createInstitutionService(async(n,a)=>{calls.push([n,a]);return {data:'ok'}});assert.ok(validInviteCode('a'.repeat(64)));assert.throws(()=>s.accept('bad'));await s.accept('A'.repeat(64));assert.deepEqual(calls,[['fc_institution_accept',{p_code:'a'.repeat(64)}]])});

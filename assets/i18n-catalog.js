@@ -1109,5 +1109,145 @@ export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
     "es": "Acceso pendiente de confirmación de correo.",
     "en": "Email confirmation required.",
     "pt": "Confirmação de e-mail pendente."
+  },
+  "Administración institucional": {
+    "es": "Administración institucional",
+    "en": "Institution management",
+    "pt": "Administração institucional"
+  },
+  "Licencias y equipo": {
+    "es": "Licencias y equipo",
+    "en": "Licenses and team",
+    "pt": "Licenças e equipe"
+  },
+  "Consumo histórico por usuario": {
+    "es": "Consumo histórico por usuario",
+    "en": "Lifetime usage by user",
+    "pt": "Consumo histórico por usuário"
+  },
+  "Docente": {
+    "es": "Docente",
+    "en": "Reviewer",
+    "pt": "Revisor"
+  },
+  "Administrador": {
+    "es": "Administrador",
+    "en": "Administrator",
+    "pt": "Administrador"
+  },
+  "Exmiembro": {
+    "es": "Exmiembro",
+    "en": "Former member",
+    "pt": "Ex-membro"
+  },
+  "Licencia activa": {
+    "es": "Licencia activa",
+    "en": "Active license",
+    "pt": "Licença ativa"
+  },
+  "Licencia programada": {
+    "es": "Licencia programada",
+    "en": "Scheduled license",
+    "pt": "Licença agendada"
+  },
+  "Licencia vencida": {
+    "es": "Licencia vencida",
+    "en": "Expired license",
+    "pt": "Licença expirada"
+  },
+  "Licencia revocada": {
+    "es": "Licencia revocada",
+    "en": "Revoked license",
+    "pt": "Licença revogada"
+  },
+  "Sin licencia confirmada.": {
+    "es": "Sin licencia confirmada.",
+    "en": "No confirmed license.",
+    "pt": "Sem licença confirmada."
+  },
+  "No se pudo consultar la institución.": {
+    "es": "No se pudo consultar la institución.",
+    "en": "Could not load institution.",
+    "pt": "Não foi possível consultar a instituição."
+  },
+  "Aceptar invitación institucional": {
+    "es": "Aceptar invitación institucional",
+    "en": "Accept institution invitation",
+    "pt": "Aceitar convite institucional"
+  },
+  "Código de invitación": {
+    "es": "Código de invitación",
+    "en": "Invitation code",
+    "pt": "Código de convite"
+  },
+  "Aceptar invitación": {
+    "es": "Aceptar invitación",
+    "en": "Accept invitation",
+    "pt": "Aceitar convite"
+  },
+  "Invitación aceptada.": {
+    "es": "Invitación aceptada.",
+    "en": "Invitation accepted.",
+    "pt": "Convite aceito."
+  },
+  "Invitación no válida o no disponible.": {
+    "es": "Invitación no válida o no disponible.",
+    "en": "Invalid or unavailable invitation.",
+    "pt": "Convite inválido ou indisponível."
+  },
+  "Invitar docente": {
+    "es": "Invitar docente",
+    "en": "Invite reviewer",
+    "pt": "Convidar revisor"
+  },
+  "Generar invitación": {
+    "es": "Generar invitación",
+    "en": "Generate invitation",
+    "pt": "Gerar convite"
+  },
+  "Comparte el código de forma privada con el destinatario. Caduca en 48 horas.": {
+    "es": "Comparte el código de forma privada con el destinatario. Caduca en 48 horas.",
+    "en": "Share the code privately with the recipient. It expires in 48 hours.",
+    "pt": "Compartilhe o código em particular com o destinatário. Expira em 48 horas."
+  },
+  "No se pudo generar la invitación.": {
+    "es": "No se pudo generar la invitación.",
+    "en": "Could not create invitation.",
+    "pt": "Não foi possível gerar o convite."
+  },
+  "Revocar acceso": {
+    "es": "Revocar acceso",
+    "en": "Revoke access",
+    "pt": "Revogar acesso"
+  },
+  "¿Revocar el acceso de este usuario?": {
+    "es": "¿Revocar el acceso de este usuario?",
+    "en": "Revoke this user's access?",
+    "pt": "Revogar o acesso deste usuário?"
+  },
+  "No se pudo revocar el acceso.": {
+    "es": "No se pudo revocar el acceso.",
+    "en": "Could not revoke access.",
+    "pt": "Não foi possível revogar o acesso."
+  },
+  "Acceso revocado.": {
+    "es": "Acceso revocado.",
+    "en": "Access revoked.",
+    "pt": "Acesso revogado."
+  },
+  "Se requiere autenticación multifactor para gestionar el equipo.": {
+    "es": "Se requiere autenticación multifactor para gestionar el equipo.",
+    "en": "Multi-factor authentication is required to manage the team.",
+    "pt": "A autenticação multifator é necessária para gerenciar a equipe."
+  },
+  "Primeros 100 usuarios; listado completo pendiente.": {
+    "es": "Primeros 100 usuarios; listado completo pendiente.",
+    "en": "First 100 users; full list pending.",
+    "pt": "Primeiros 100 usuários; lista completa pendente."
+  },
+  "Saldo compartido sin cobro por cuenta de docente.": {
+    "es": "Saldo compartido sin cobro por cuenta de docente.",
+    "en": "Shared balance without per-reviewer account fees.",
+    "pt": "Saldo compartilhado sem cobrança por conta de revisor."
   }
 }).map(([key,entry])=>[key,Object.freeze(entry)])));

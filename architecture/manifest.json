@@ -101,7 +101,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "individual-plan-foundation-prepared",
+      "status": "individual-and-institutional-plan-foundations-prepared",
       "block": 23
     },
     {
@@ -127,7 +127,8 @@
     "assets/auth-flow.js",
     "assets/i18n.js",
     "assets/i18n-catalog.js",
-    "assets/dashboard.js"
+    "assets/dashboard.js",
+    "assets/institution.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,
@@ -335,10 +336,11 @@
       "phase": 4,
       "title": "Licencias institucionales",
       "acceptance": "Semestral/anual, cuentas múltiples, saldo compartido, recargas, consumo por docente.",
-      "status": "pending",
+      "status": "institutional-license-and-team-management-prepared",
       "dependsOn": [
         18
-      ]
+      ],
+      "blocker": "Dedicated database, license prices and verified payment activation, MFA setup, end-to-end tests and invitation delivery pending; no active paid licenses."
     },
     {
       "id": 20,
