@@ -16,7 +16,7 @@ export function createCoordinator({queue,adapters,log=()=>{}}){
    const similarity=await adapters.similarity(context,document,sources);
    const ai=await adapters.aiEstimate(context,document);
    for(const result of [similarity,ai])if(!result||result.validated!==true||typeof result.percent!=="number"||!Number.isFinite(result.percent)||result.percent<0||result.percent>100)throw fault("invalid_result");
-   const publication=await adapters.publishReview(context,{similarity,ai});
+   const publication=await adapters.publishReview(context,{similarity,ai},document);
    if(publication?.committed!==true||publication.reviewId!==context.reviewId)throw fault("invalid_result");
    return;
   }

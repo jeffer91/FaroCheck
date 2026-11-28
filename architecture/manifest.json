@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "text-semantic-ai-engines-prepared",
+      "status": "review-and-report-pipeline-prepared",
       "block": 6
     },
     {
@@ -290,10 +290,11 @@
       "phase": 3,
       "title": "Revisión e informes",
       "acceptance": "Ambos resultados completos, PDF/Excel confidenciales, código de verificación, no cobrar fallos.",
-      "status": "pending",
+      "status": "report-generation-and-atomic-publication-prepared",
       "dependsOn": [
         14
-      ]
+      ],
+      "blocker": "Dedicated database, real render/storage runtime, approved detector models, validated coverage, release approval and end-to-end publication/credit tests pending; production release disabled."
     },
     {
       "id": 16,
