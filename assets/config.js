@@ -3,5 +3,6 @@ export const config = Object.freeze({
   supabaseUrl: '',
   supabaseAnonKey: '',
   googleEnabled: false,
-  facebookEnabled: false
+  facebookEnabled: false,
+  reportDownloadsEnabled: false
 });

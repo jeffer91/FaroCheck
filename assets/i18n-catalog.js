@@ -959,5 +959,155 @@ export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
     "es": "Las tarifas comerciales se anunciarán al lanzamiento.",
     "en": "Commercial prices will be announced at launch.",
     "pt": "Os preços comerciais serão anunciados no lançamento."
+  },
+  "Mi espacio de trabajo": {
+    "es": "Mi espacio de trabajo",
+    "en": "My workspace",
+    "pt": "Meu espaço de trabalho"
+  },
+  "Resumen de la cuenta": {
+    "es": "Resumen de la cuenta",
+    "en": "Account overview",
+    "pt": "Resumo da conta"
+  },
+  "Historial y resultados": {
+    "es": "Historial y resultados",
+    "en": "History and results",
+    "pt": "Histórico e resultados"
+  },
+  "Todas las revisiones": {
+    "es": "Todas las revisiones",
+    "en": "All reviews",
+    "pt": "Todas as revisões"
+  },
+  "Todas": {
+    "es": "Todas",
+    "en": "All",
+    "pt": "Todas"
+  },
+  "En proceso": {
+    "es": "En proceso",
+    "en": "In progress",
+    "pt": "Em andamento"
+  },
+  "Completadas": {
+    "es": "Completadas",
+    "en": "Completed",
+    "pt": "Concluídas"
+  },
+  "Fallidas": {
+    "es": "Fallidas",
+    "en": "Failed",
+    "pt": "Falhas"
+  },
+  "Reserva vencida": {
+    "es": "Reserva vencida",
+    "en": "Reservation expired",
+    "pt": "Reserva expirada"
+  },
+  "Estado de revisión": {
+    "es": "Estado de revisión",
+    "en": "Review status",
+    "pt": "Estado da revisão"
+  },
+  "Identificador de revisión": {
+    "es": "Identificador de revisión",
+    "en": "Review ID",
+    "pt": "Identificador da revisão"
+  },
+  "Informes": {
+    "es": "Informes",
+    "en": "Reports",
+    "pt": "Relatórios"
+  },
+  "Descargar Excel": {
+    "es": "Descargar Excel",
+    "en": "Download Excel",
+    "pt": "Baixar Excel"
+  },
+  "Anterior": {
+    "es": "Anterior",
+    "en": "Previous",
+    "pt": "Anterior"
+  },
+  "Siguiente": {
+    "es": "Siguiente",
+    "en": "Next",
+    "pt": "Próximo"
+  },
+  "Página": {
+    "es": "Página",
+    "en": "Page",
+    "pt": "Página"
+  },
+  "Consultando historial...": {
+    "es": "Consultando historial...",
+    "en": "Loading history...",
+    "pt": "Carregando histórico..."
+  },
+  "Descarga no disponible.": {
+    "es": "Descarga no disponible.",
+    "en": "Download unavailable.",
+    "pt": "Download indisponível."
+  },
+  "No se pudo descargar el informe.": {
+    "es": "No se pudo descargar el informe.",
+    "en": "Could not download the report.",
+    "pt": "Não foi possível baixar o relatório."
+  },
+  "No hay revisiones para este filtro.": {
+    "es": "No hay revisiones para este filtro.",
+    "en": "No reviews match this filter.",
+    "pt": "Não há revisões para este filtro."
+  },
+  "Demostración: historial ficticio sin informes descargables.": {
+    "es": "Demostración: historial ficticio sin informes descargables.",
+    "en": "Demo: fictional history without downloadable reports.",
+    "pt": "Demonstração: histórico fictício sem relatórios para baixar."
+  },
+  "Verificar informe": {
+    "es": "Verificar informe",
+    "en": "Verify report",
+    "pt": "Verificar relatório"
+  },
+  "Informe verificado.": {
+    "es": "Informe verificado.",
+    "en": "Report verified.",
+    "pt": "Relatório verificado."
+  },
+  "No se pudo verificar el informe con esta cuenta.": {
+    "es": "No se pudo verificar el informe con esta cuenta.",
+    "en": "The report could not be verified with this account.",
+    "pt": "Não foi possível verificar o relatório com esta conta."
+  },
+  "Código no válido.": {
+    "es": "Código no válido.",
+    "en": "Invalid code.",
+    "pt": "Código inválido."
+  },
+  "Selecciona una revisión completada en el historial para descargar sus informes.": {
+    "es": "Selecciona una revisión completada en el historial para descargar sus informes.",
+    "en": "Select a completed review in history to download its reports.",
+    "pt": "Selecione uma revisão concluída no histórico para baixar seus relatórios."
+  },
+  "Resultados de ejemplo": {
+    "es": "Resultados de ejemplo",
+    "en": "Sample results",
+    "pt": "Resultados de exemplo"
+  },
+  "Revisiones reservadas": {
+    "es": "Revisiones reservadas",
+    "en": "Reserved reviews",
+    "pt": "Revisões reservadas"
+  },
+  "Sin informes disponibles": {
+    "es": "Sin informes disponibles",
+    "en": "No reports available",
+    "pt": "Sem relatórios disponíveis"
+  },
+  "Acceso pendiente de confirmación de correo.": {
+    "es": "Acceso pendiente de confirmación de correo.",
+    "en": "Email confirmation required.",
+    "pt": "Confirmação de e-mail pendente."
   }
 }).map(([key,entry])=>[key,Object.freeze(entry)])));

@@ -21,7 +21,7 @@
         "core",
         "business"
       ],
-      "status": "responsive-commercial-preview",
+      "status": "commercial-preview-and-customer-dashboard-prepared",
       "block": 16
     },
     {
@@ -126,7 +126,8 @@
     "assets/style.css",
     "assets/auth-flow.js",
     "assets/i18n.js",
-    "assets/i18n-catalog.js"
+    "assets/i18n-catalog.js",
+    "assets/dashboard.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,
@@ -312,10 +313,11 @@
       "phase": 4,
       "title": "Panel del cliente",
       "acceptance": "Historial, informes, saldo visible, estados de revisión y perfil.",
-      "status": "pending",
+      "status": "customer-dashboard-and-download-contract-prepared",
       "dependsOn": [
         16
-      ]
+      ],
+      "blocker": "Dedicated database, verified auth, history RPC and signed-download edge deployment, real upload/analysis endpoint and browser tests pending; downloads disabled."
     },
     {
       "id": 18,
