@@ -55,7 +55,7 @@
         "translations"
       ],
       "serverServices": [],
-      "status": "text-similarity-engine-prepared",
+      "status": "text-and-semantic-engines-prepared",
       "block": 6
     },
     {
@@ -268,10 +268,11 @@
       "phase": 3,
       "title": "Paráfrasis y multilingüe",
       "acceptance": "Comparación semántica y entre idiomas con pruebas y evidencia original.",
-      "status": "pending",
+      "status": "semantic-multilingual-engine-prepared-awaiting-model-validation",
       "dependsOn": [
         12
-      ]
+      ],
+      "blocker": "Dedicated database, pgvector migration, locally provisioned licensed model and runtime, corpus indexing, multilingual accuracy calibration, retrieval and publication integration pending."
     },
     {
       "id": 14,

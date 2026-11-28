@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {wordsWithOffsets,compareText} from '../modules/core/similarity.mjs';
+import {unitVector,cosine,semanticWindows,createSemanticEngine,createVectorStore} from '../modules/core/semantic.mjs';
+const v=Array(384).fill(0);v[0]=1;const other=Array(384).fill(0);other[1]=1;
+const text='La educación transforma las oportunidades de aprendizaje para todos los estudiantes de una comunidad.';
+const doc={text,wordCount:wordsWithOffsets(text).length};
+const exact=compareText(doc,[]);
+const ctx={jobId:'j',leaseToken:'l',reviewId:'r',accountId:'a'};
+const body='Education transforms learning opportunities for all students within a community.';
+const row={document_id:'source',ordinal:0,scope:'global',title:'Synthetic source',source_url:'https://example.com/source',start_char:0,end_char:Array.from(body).length,body};
+const options={embed:async()=>v,store:{revision:'a'.repeat(64),search:async()=>[{document_id:'source',ordinal:0}]},verifyEvidence:async()=>[row],detectLanguage:t=>({language:t===text?'es':'en'})};
+test('cosine and dimension checks',()=>{assert.equal(cosine(v,v),1);assert.equal(cosine(v,other),0);assert.throws(()=>unitVector([1]));assert.throws(()=>unitVector(Array(384).fill(0)))});
+test('windows preserve original offsets and reject overflow',()=>{assert.equal(semanticWindows(doc)[0].text,text.slice(0,-1));const long={text:'word '.repeat(100),wordCount:100};assert.throws(()=>semanticWindows(long,{maxWindows:1}),{code:'quota_exhausted'})});
+test('cross-language candidate retains original evidence and exact percentage',async()=>{const r=await createSemanticEngine(options).analyze(ctx,doc,exact);assert.equal(r.semanticEvidence.length,1);assert.equal(r.semanticEvidence[0].sourceExcerpt,body);assert.equal(r.exactPercent,0);assert.equal(r.commercialReady,false)});
+test('unrelated vector not flagged',async()=>{const r=await createSemanticEngine({...options,embed:async(t,k)=>k==='query'?v:other}).analyze(ctx,doc,exact);assert.equal(r.semanticEvidence.length,0)});
+test('exactly covered windows do not duplicate lexical score',async()=>{const x=compareText(doc,[{...row,body:text,end_char:Array.from(text).length}]);const r=await createSemanticEngine(options).analyze(ctx,doc,x);assert.equal(r.semanticEvidence.length,0);assert.equal(r.additionalFlaggedWords,0)});
+test('missing evidence and context denied',async()=>{await assert.rejects(createSemanticEngine({...options,verifyEvidence:async()=>[]}).analyze(ctx,doc,exact));await assert.rejects(createSemanticEngine(options).analyze({},doc,exact),{code:'policy_denied'})});
+test('vector search passes job and revision, no caller tenant',async()=>{let args;const store=createVectorStore(async(n,a)=>{args=a;return {data:[]}},'a'.repeat(64));await store.search(ctx,v);assert.equal(args.p_token,'l');assert.ok(!Object.hasOwn(args,'p_account'));assert.equal(args.p_revision,'a'.repeat(64))});
