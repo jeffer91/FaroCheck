@@ -86,7 +86,7 @@
       "serverServices": [
         "core"
       ],
-      "status": "architecture",
+      "status": "private-technology-dashboard-prepared",
       "block": 22
     },
     {
@@ -369,10 +369,11 @@
       "phase": 5,
       "title": "FaroCheck Control",
       "acceptance": "Fuentes, cuotas, almacenamiento, modelos, aprendizaje, costos y precisión.",
-      "status": "pending",
+      "status": "private_technology_dashboard_and_monitoring_prepared",
       "dependsOn": [
         21
-      ]
+      ],
+      "blocker": "Dedicated DB, authenticated private hosting/MFA integration, real metrics and evaluation artifacts, worker and browser tests pending. No paid resources or model activation."
     },
     {
       "id": 23,

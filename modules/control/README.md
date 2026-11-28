@@ -1,2 +1,2 @@
 # FaroCheck Control
-Administración tecnológica de fuentes, recursos, cuotas, aprendizaje, modelos, costos y diagnósticos. Acceso administrativo verificado en servidor; nunca publica claves ni contenido de documentos privados. Bloques 22 y 24. Sin panel activo todavía.
+Panel tecnológico privado (22), agregado y pausa auditada; diagnóstico (24) pendiente. No incluir en web pública. Ver [bloque 22](../../docs/BLOQUE-22.md).
