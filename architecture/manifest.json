@@ -128,7 +128,8 @@
     "assets/i18n.js",
     "assets/i18n-catalog.js",
     "assets/dashboard.js",
-    "assets/institution.js"
+    "assets/institution.js",
+    "assets/backend.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,

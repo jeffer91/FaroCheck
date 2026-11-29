@@ -5,17 +5,50 @@ service cloud.firestore {
   function member(accountId) {
    return verified() && exists(/databases/$(database)/documents/accounts/$(accountId)/members/$(request.auth.uid));
   }
+  function cleanName(n) { return n is string && n.size() > 0 && n.size() <= 80; }
+  // Self-service bootstrap: a verified user may create ONLY their own personal account (id == uid), once,
+  // with a fixed shape and in one batch. Credits, reviews, licenses, roles and payments stay server-only.
+  function ownPersonal(accountId) { return verified() && accountId == request.auth.uid; }
+  function accountPath(uid) { return /databases/$(database)/documents/accounts/$(uid); }
+  function memberPath(uid) { return /databases/$(database)/documents/accounts/$(uid)/members/$(uid); }
+  function indexPath(uid) { return /databases/$(database)/documents/users/$(uid)/accounts/$(uid); }
+  function batchComplete(uid) { return existsAfter(accountPath(uid)) && existsAfter(memberPath(uid)) && existsAfter(indexPath(uid)); }
+
   match /accounts/{accountId} {
    allow get: if member(accountId);
-   allow list, write: if false;
-   match /members/{uid} { allow get: if member(accountId) && request.auth.uid == uid; allow list, write: if false; }
+   allow create: if ownPersonal(accountId)
+    && request.resource.data.keys().hasOnly(['type','name','ownerUid','createdAt'])
+    && request.resource.data.keys().hasAll(['type','name','ownerUid','createdAt'])
+    && request.resource.data.type == 'personal'
+    && request.resource.data.ownerUid == request.auth.uid
+    && cleanName(request.resource.data.name)
+    && request.resource.data.createdAt == request.time
+    && batchComplete(accountId);
+   allow list, update, delete: if false;
+   match /members/{uid} {
+    allow get: if member(accountId) && request.auth.uid == uid;
+    allow create: if ownPersonal(accountId) && uid == request.auth.uid
+     && !exists(accountPath(accountId))
+     && request.resource.data.keys().hasOnly(['role','createdAt'])
+     && request.resource.data.role == 'owner'
+     && request.resource.data.createdAt == request.time
+     && batchComplete(accountId);
+    allow list, update, delete: if false;
+   }
    match /balances/{id} { allow get: if member(accountId) && id == 'current'; allow list, write: if false; }
    match /reviews/{id} { allow get, list: if member(accountId) && resource.data.userId == request.auth.uid; allow write: if false; }
    match /{other=**} { allow read, write: if false; }
   }
   match /users/{uid}/accounts/{accountId} {
    allow get, list: if verified() && request.auth.uid == uid;
-   allow write: if false;
+   allow create: if verified() && request.auth.uid == uid && accountId == uid
+    && request.resource.data.keys().hasOnly(['type','name','createdAt'])
+    && request.resource.data.keys().hasAll(['type','name','createdAt'])
+    && request.resource.data.type == 'personal'
+    && cleanName(request.resource.data.name)
+    && request.resource.data.createdAt == request.time
+    && batchComplete(uid);
+   allow update, delete: if false;
   }
   match /{document=**} { allow read, write: if false; }
  }

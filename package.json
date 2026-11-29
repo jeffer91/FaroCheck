@@ -35,6 +35,15 @@
     "test:diagnostics": "node --test tests/diagnostics.test.mjs",
     "test:integration": "node --test tests/integration.test.mjs",
     "check:release": "node scripts/check-release.mjs",
-    "test:firebase": "node --test tests/firebase.test.mjs"
+    "test:firebase": "node --test tests/firebase.test.mjs",
+    "build:sdk": "esbuild web-src/backend.mjs --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=assets/backend.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-farocheck \"node --test tests/rules/firestore.rules.test.mjs\"",
+    "deploy": "npm run build:web && firebase deploy --only hosting,firestore"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.37.0"
   }
 }

@@ -1249,5 +1249,30 @@ export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
     "es": "Saldo compartido sin cobro por cuenta de docente.",
     "en": "Shared balance without per-reviewer account fees.",
     "pt": "Saldo compartilhado sem cobrança por conta de revisor."
+  },
+  "La verificación de informes se habilitará junto con el análisis.": {
+      "es": "La verificación de informes se habilitará junto con el análisis.",
+      "en": "Report verification will be enabled together with analysis.",
+      "pt": "A verificação de relatórios será habilitada junto com a análise."
+  },
+  "Cuenta conectada. El análisis de documentos todavía no está habilitado.": {
+      "es": "Cuenta conectada. El análisis de documentos todavía no está habilitado.",
+      "en": "Account connected. Document analysis is not enabled yet.",
+      "pt": "Conta conectada. A análise de documentos ainda não está habilitada."
+  },
+  "Las descargas de informes requieren el servicio de análisis, todavía no habilitado.": {
+      "es": "Las descargas de informes requieren el servicio de análisis, todavía no habilitado.",
+      "en": "Report downloads require the analysis service, which is not enabled yet.",
+      "pt": "Os downloads de relatórios exigem o serviço de análise, ainda não habilitado."
+  },
+  "Escribe tu correo y contraseña para reenviar la confirmación.": {
+      "es": "Escribe tu correo y contraseña para reenviar la confirmación.",
+      "en": "Enter your email and password to resend the confirmation.",
+      "pt": "Digite seu e-mail e senha para reenviar a confirmação."
+  },
+  "Demasiados intentos. Espera unos minutos e intenta de nuevo.": {
+      "es": "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
+      "en": "Too many attempts. Wait a few minutes and try again.",
+      "pt": "Muitas tentativas. Aguarde alguns minutos e tente novamente."
   }
 }).map(([key,entry])=>[key,Object.freeze(entry)])));
