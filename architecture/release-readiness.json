@@ -108,9 +108,9 @@
       "publicPreview": "firebase_hosting_workflow_configured_not_verified",
       "productionEnabled": false,
       "targetProvider": "firebase",
-      "firebaseProject": "ideas-b820b (public web config committed; rules/hosting deploy pending owner console steps)",
+      "firebaseProject": "ideas-b820b shared project, collection farocheck only (public read, no client writes)",
       "billingPolicy": "Spark only; no Blaze authorization",
-      "migrationStatus": "web_auth_and_firestore_client_migrated"
+      "migrationStatus": "public_site_no_authentication_by_owner_decision"
     }
   }
 }

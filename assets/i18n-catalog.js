@@ -1274,5 +1274,24 @@ export const CATALOG = Object.freeze(Object.fromEntries(Object.entries({
       "es": "Demasiados intentos. Espera unos minutos e intenta de nuevo.",
       "en": "Too many attempts. Wait a few minutes and try again.",
       "pt": "Muitas tentativas. Aguarde alguns minutos e tente novamente."
-  }
+  },
+  "Verificar un informe": {"es": "Verificar un informe", "en": "Verify a report", "pt": "Verificar um relatório"},
+  "Acceso público, sin cuenta ni registro.": {"es": "Acceso público, sin cuenta ni registro.", "en": "Public access, no account or sign-up.", "pt": "Acesso público, sem conta nem cadastro."},
+  "¿Necesito crear una cuenta?": {"es": "¿Necesito crear una cuenta?", "en": "Do I need to create an account?", "pt": "Preciso criar uma conta?"},
+  "No. FaroCheck es de acceso público: no pide registro, correo ni contraseña.": {"es": "No. FaroCheck es de acceso público: no pide registro, correo ni contraseña.", "en": "No. FaroCheck is publicly accessible: no sign-up, email or password required.", "pt": "Não. O FaroCheck é de acesso público: não pede cadastro, e-mail nem senha."},
+  "Esta es la versión inicial. El servicio de análisis, almacenamiento confidencial y pagos deben activarse antes de su uso comercial.": {"es": "Esta es la versión inicial. El servicio de análisis, almacenamiento confidencial y pagos deben activarse antes de su uso comercial.", "en": "This is the initial version. The analysis service, confidential storage and payments must be enabled before commercial use.", "pt": "Esta é a versão inicial. O serviço de análise, o armazenamento confidencial e os pagamentos devem ser ativados antes do uso comercial."},
+  "VERIFICACIÓN PÚBLICA": {"es": "VERIFICACIÓN PÚBLICA", "en": "PUBLIC VERIFICATION", "pt": "VERIFICAÇÃO PÚBLICA"},
+  "Escribe el código impreso en un informe FaroCheck para comprobar que es auténtico.": {"es": "Escribe el código impreso en un informe FaroCheck para comprobar que es auténtico.", "en": "Enter the code printed on a FaroCheck report to check that it is authentic.", "pt": "Digite o código impresso em um relatório FaroCheck para confirmar que é autêntico."},
+  "Explora el panel con datos de ejemplo. No necesitas cuenta ni cargar documentos.": {"es": "Explora el panel con datos de ejemplo. No necesitas cuenta ni cargar documentos.", "en": "Explore the panel with sample data. No account or document upload needed.", "pt": "Explore o painel com dados de exemplo. Não precisa de conta nem enviar documentos."},
+  "DEMOSTRACIÓN": {"es": "DEMOSTRACIÓN", "en": "DEMO", "pt": "DEMONSTRAÇÃO"},
+  "Panel de ejemplo": {"es": "Panel de ejemplo", "en": "Sample panel", "pt": "Painel de exemplo"},
+  "Volver al inicio": {"es": "Volver al inicio", "en": "Back to home", "pt": "Voltar ao início"},
+  "Cada informe tendrá un código que cualquiera puede comprobar en la sección pública de verificación.": {"es": "Cada informe tendrá un código que cualquiera puede comprobar en la sección pública de verificación.", "en": "Each report will have a code anyone can check in the public verification section.", "pt": "Cada relatório terá um código que qualquer pessoa pode conferir na seção pública de verificação."},
+  "Acceso público · Sin cuentas, cobros ni análisis reales": {"es": "Acceso público · Sin cuentas, cobros ni análisis reales", "en": "Public access · No accounts, charges or real analyses", "pt": "Acesso público · Sem contas, cobranças nem análises reais"},
+  "Informe revocado": {"es": "Informe revocado", "en": "Report revoked", "pt": "Relatório revogado"},
+  "Informe auténtico": {"es": "Informe auténtico", "en": "Authentic report", "pt": "Relatório autêntico"},
+  "Emitido el": {"es": "Emitido el", "en": "Issued on", "pt": "Emitido em"},
+  "Verificando...": {"es": "Verificando...", "en": "Verifying...", "pt": "Verificando..."},
+  "No existe ningún informe con ese código.": {"es": "No existe ningún informe con ese código.", "en": "No report exists with that code.", "pt": "Não existe nenhum relatório com esse código."},
+  "No se pudo verificar en este momento. Intenta más tarde.": {"es": "No se pudo verificar en este momento. Intenta más tarde.", "en": "Could not verify right now. Try again later.", "pt": "Não foi possível verificar agora. Tente mais tarde."}
 }).map(([key,entry])=>[key,Object.freeze(entry)])));

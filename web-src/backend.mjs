@@ -1,66 +1,32 @@
-// Source for assets/backend.js (bundled with `npm run build:sdk`). Public client only: Firebase Auth + Firestore reads.
-// Authoritative writes (credits, reviews, licenses, payments) belong to a trusted server; Firestore rules deny them to clients.
+// Source for assets/backend.js (bundled with `npm run build:sdk`). Public, no authentication.
+// FaroCheck only uses its own collection inside the shared Firebase project; it never touches other collections.
 import {initializeApp} from 'firebase/app';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,GoogleAuthProvider,signInWithPopup,reload} from 'firebase/auth';
-import {getFirestore,doc,getDoc,collection,getDocs,query,where,orderBy,limit,writeBatch,serverTimestamp} from 'firebase/firestore/lite';
+import {getFirestore,doc,getDoc} from 'firebase/firestore/lite';
 
+export const COLLECTION='farocheck';
 const PROJECT=/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
+const CODE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export function validatePublicConfig(c){
  if(c?.enabled!==true)return null;
- if(typeof c.projectId!=='string'||!PROJECT.test(c.projectId)||c.authDomain!==c.projectId+'.firebaseapp.com'||typeof c.apiKey!=='string'||!/^AIza[A-Za-z0-9_-]{20,60}$/.test(c.apiKey)||typeof c.appId!=='string'||!/^1:\d+:web:[a-f0-9]+$/.test(c.appId))throw Error('invalid public Firebase config');
- return {projectId:c.projectId,authDomain:c.authDomain,apiKey:c.apiKey,appId:c.appId};
+ if(typeof c.projectId!=='string'||!PROJECT.test(c.projectId)||typeof c.apiKey!=='string'||!/^AIza[A-Za-z0-9_-]{20,60}$/.test(c.apiKey)||typeof c.appId!=='string'||!/^1:\d+:web:[a-f0-9]+$/.test(c.appId))throw Error('invalid public Firebase config');
+ return {projectId:c.projectId,apiKey:c.apiKey,appId:c.appId,authDomain:c.authDomain};
 }
-const cleanName=n=>String(n||'').trim().slice(0,80);
-const toISO=v=>v?.toDate?v.toDate().toISOString():typeof v==='string'?v:null;
 const pct=v=>typeof v==='number'&&Number.isFinite(v)?Math.min(100,Math.max(0,v)):null;
-const STATUSES=['reserved','completed','failed','expired'];
+const toISO=v=>v?.toDate?v.toDate().toISOString():typeof v==='string'&&!Number.isNaN(Date.parse(v))?v:null;
+const text=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
 
-export function createBackend(publicConfig,{continueUrl}={}){
+export function createBackend(publicConfig){
  const cfg=validatePublicConfig(publicConfig);if(!cfg)return null;
- const app=initializeApp(cfg,'farocheck'),auth=getAuth(app),db=getFirestore(app);
- const action=continueUrl?{url:continueUrl,handleCodeInApp:false}:undefined;
- const view=u=>u?{id:u.uid,email:u.email,displayName:u.displayName||'',verified:u.emailVerified===true}:null;
- async function ensurePersonalAccount(user){
-  const index=doc(db,'users',user.uid,'accounts',user.uid);
-  if((await getDoc(index)).exists())return;
-  const name=cleanName(user.displayName)||'Cuenta personal',b=writeBatch(db),now=serverTimestamp();
-  b.set(doc(db,'accounts',user.uid),{type:'personal',name,ownerUid:user.uid,createdAt:now});
-  b.set(doc(db,'accounts',user.uid,'members',user.uid),{role:'owner',createdAt:now});
-  b.set(index,{type:'personal',name,createdAt:now});
-  await b.commit();
- }
+ const db=getFirestore(initializeApp(cfg,'farocheck'));
  return Object.freeze({
-  onUser(cb){return onAuthStateChanged(auth,u=>cb(view(u)))},
-  async login(email,password){const {user}=await signInWithEmailAndPassword(auth,email,password);if(!user.emailVerified){await signOut(auth);const e=Error('unverified');e.code='unverified';throw e}return view(user)},
-  async register(name,email,password){const {user}=await createUserWithEmailAndPassword(auth,email,password);try{await updateProfile(user,{displayName:cleanName(name)});await sendEmailVerification(user,action)}finally{await signOut(auth)}},
-  async resend(email,password){const {user}=await signInWithEmailAndPassword(auth,email,password);try{if(!user.emailVerified)await sendEmailVerification(user,action)}finally{await signOut(auth)}},
-  async reset(email){await sendPasswordResetEmail(auth,email,action)},
-  async google(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const {user}=await signInWithPopup(auth,p);if(!user.emailVerified){await signOut(auth);throw Error('unverified')}return view(user)},
-  async updateName(name){const u=auth.currentUser;if(!u)throw Error('not authenticated');await updateProfile(u,{displayName:cleanName(name)});await reload(u);return view(auth.currentUser)},
-  async logout(){await signOut(auth)},
-  async accounts(){
-   const u=auth.currentUser;if(!u?.emailVerified)throw Error('not authenticated');
-   await ensurePersonalAccount(u);
-   const snap=await getDocs(collection(db,'users',u.uid,'accounts'));
-   const rows=[];
-   for(const d of snap.docs){
-    const data=d.data(),type=data.type==='institution'?'institution':'personal';
-    let bal=null;try{const b=await getDoc(doc(db,'accounts',d.id,'balances','current'));if(b.exists())bal=b.data()}catch{}
-    const n=k=>Number.isSafeInteger(bal?.[k])&&bal[k]>=0?bal[k]:null;
-    // Without a server-issued balance the personal plan shows its policy allowance: 2 free reviews per month, none consumed.
-    const allocated=n('allocated')??(type==='personal'?2:0),used=n('used')??0,available=n('available')??Math.max(0,allocated-used);
-    rows.push({account_id:d.id,name:cleanName(data.name)||'Cuenta FaroCheck',type,allocated,used,available,next_expiry:toISO(bal?.nextExpiry),serverBalance:Boolean(bal)});
-   }
-   return rows.sort((a,b)=>a.type===b.type?0:a.type==='personal'?-1:1);
-  },
-  async history(accountId,status,pageIndex,pageSize=20){
-   const u=auth.currentUser;if(!u?.emailVerified)throw Error('not authenticated');
-   const parts=[where('userId','==',u.uid)];if(STATUSES.includes(status))parts.push(where('status','==',status));
-   const take=(pageIndex+1)*pageSize+1;
-   const snap=await getDocs(query(collection(db,'accounts',accountId,'reviews'),...parts,orderBy('createdAt','desc'),limit(Math.min(take,201))));
-   const all=snap.docs.map(d=>{const r=d.data();return {id:d.id,status:STATUSES.includes(r.status)?r.status:'failed',created_at:toISO(r.createdAt)||new Date(0).toISOString(),similarity_percent:pct(r.similarityPercent),ai_percent:pct(r.aiPercent),pdf_available:r.pdfAvailable===true,xlsx_available:r.xlsxAvailable===true}});
-   const rows=all.slice(pageIndex*pageSize,(pageIndex+1)*pageSize);
-   return {rows,hasNext:all.length>(pageIndex+1)*pageSize&&take<=201};
+  // Report documents live at farocheck/{verificationCode}. Only published reports exist there.
+  async verifyReport(code){
+   const id=String(code||'').trim().toLowerCase();if(!CODE.test(id))throw Error('invalid code');
+   const snap=await getDoc(doc(db,COLLECTION,id));
+   if(!snap.exists())return null;
+   const r=snap.data();
+   if(r.type!=='report')return null;
+   return {code:id,title:text(r.title,160),issuedAt:toISO(r.issuedAt),similarityPercent:pct(r.similarityPercent),aiPercent:pct(r.aiPercent),revoked:r.revoked===true};
   }
  });
 }
