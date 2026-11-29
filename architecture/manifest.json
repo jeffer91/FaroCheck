@@ -124,11 +124,11 @@
     "assets/app.js",
     "assets/config.js",
     "assets/style.css",
-    "assets/auth-flow.js",
     "assets/i18n.js",
     "assets/i18n-catalog.js",
     "assets/dashboard.js",
-    "assets/institution.js"
+    "assets/institution.js",
+    "assets/backend.js"
   ],
   "costPolicy": {
     "initialTechnologyBudgetUSD": 0,

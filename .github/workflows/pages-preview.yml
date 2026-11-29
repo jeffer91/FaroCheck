@@ -1,15 +1,6 @@
-name: FaroCheck static preview
+name: FaroCheck static preview (manual, superseded by Firebase Hosting)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'assets/**'
-      - 'architecture/manifest.json'
-      - 'scripts/build-web.mjs'
-      - 'tests/web.test.mjs'
-      - '.github/workflows/pages-preview.yml'
 permissions:
   contents: read
   pages: write

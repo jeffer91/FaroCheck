@@ -105,12 +105,12 @@
       "activeFreeProjects": 2,
       "quotedMonthlyUsd": 0,
       "existingProjectsModified": false,
-      "publicPreview": "workflow_configured_not_verified",
+      "publicPreview": "firebase_hosting_workflow_configured_not_verified",
       "productionEnabled": false,
       "targetProvider": "firebase",
-      "firebaseProject": "not_connected",
+      "firebaseProject": "ideas-b820b shared project, collection farocheck only (public read, no client writes)",
       "billingPolicy": "Spark only; no Blaze authorization",
-      "migrationStatus": "foundation_prepared"
+      "migrationStatus": "public_site_no_authentication_by_owner_decision"
     }
   }
 }

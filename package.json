@@ -9,9 +9,8 @@
   "scripts": {
     "check:architecture": "node scripts/check-architecture.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "test": "npm run check:architecture && npm run test:security && npm run test:auth && npm run test:translations && npm run test:core && npm run test:memory && npm run test:librarian && npm run test:providers && npm run test:learning && npm run test:documents && npm run test:similarity && npm run test:semantic && npm run test:ai && npm run test:reports && npm run test:web && npm run test:dashboard && npm run test:plans && npm run test:institution && npm run test:payments && npm run test:desktop && npm run test:control && npm run test:business && npm run test:diagnostics && npm run test:integration && npm run test:firebase",
+    "test": "npm run check:architecture && npm run test:security && npm run test:translations && npm run test:core && npm run test:memory && npm run test:librarian && npm run test:providers && npm run test:learning && npm run test:documents && npm run test:similarity && npm run test:semantic && npm run test:ai && npm run test:reports && npm run test:web && npm run test:dashboard && npm run test:plans && npm run test:institution && npm run test:payments && npm run test:desktop && npm run test:control && npm run test:business && npm run test:diagnostics && npm run test:integration && npm run test:firebase",
     "test:security": "node --test tests/security.test.mjs",
-    "test:auth": "node --test tests/auth-flow.test.mjs",
     "test:translations": "node --test tests/translations.test.mjs",
     "test:core": "node --test tests/core.test.mjs",
     "test:memory": "node --test tests/memory.test.mjs",
@@ -35,6 +34,15 @@
     "test:diagnostics": "node --test tests/diagnostics.test.mjs",
     "test:integration": "node --test tests/integration.test.mjs",
     "check:release": "node scripts/check-release.mjs",
-    "test:firebase": "node --test tests/firebase.test.mjs"
+    "test:firebase": "node --test tests/firebase.test.mjs",
+    "build:sdk": "esbuild web-src/backend.mjs --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=assets/backend.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-farocheck \"node --test tests/rules/firestore.rules.test.mjs\"",
+    "deploy": "npm run build:web && firebase deploy --only hosting"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0",
+    "firebase-tools": "15.37.0"
   }
 }
